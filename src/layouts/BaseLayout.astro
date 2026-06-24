@@ -1,0 +1,209 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "../styles/global.css";
+import AlertCount from "../features/alerts/AlertCount.tsx";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Artina" } = Astro.props;
+const pathname = Astro.url.pathname;
+
+const links = [
+  { href: "/", label: "Dashboard", icon: "◈" },
+  { href: "/cotizaciones", label: "Cotizaciones", icon: "💱" },
+  { href: "/historial", label: "Historial", icon: "📈" },
+  { href: "/plazofijo", label: "Plazo Fijo", icon: "🏛" },
+  { href: "/letras", label: "Letras", icon: "📜" },
+  { href: "/fci", label: "FCI", icon: "📊" },
+  { href: "/riesgo", label: "Riesgo", icon: "🛡️" },
+  { href: "/alertas", label: "Alertas", icon: "🔔" },
+];
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} | Artina</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:title" content="{title} | Artina" />
+  <meta property="og:description" content="Indicadores macroeconómicos de Argentina" />
+  <meta property="og:type" content="website" />
+  <ClientRouter />
+  <style>
+    .topbar {
+      display: none;
+    }
+    .overlay {
+      display: none;
+    }
+
+    @media (max-width: 767px) {
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 56px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 0 16px;
+        z-index: 100;
+      }
+      .topbar h1 {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-h);
+        margin: 0;
+      }
+      #menu-btn {
+        background: none;
+        border: none;
+        color: var(--text-h);
+        font-size: 22px;
+        cursor: pointer;
+        padding: 4px;
+        line-height: 1;
+      }
+      .layout {
+        display: block !important;
+        padding-top: 56px;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: -220px;
+        height: 100vh;
+        z-index: 200;
+        transition: left 0.25s ease;
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 150;
+      }
+      .overlay.visible {
+        display: block;
+      }
+      .main {
+        padding: 16px !important;
+        min-height: calc(100vh - 56px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button id="menu-btn" aria-label="Abrir menú">☰</button>
+    <h1>{title === "Dashboard" ? "Artina" : title}</h1>
+  </header>
+
+  <div class="layout" style={{ display: 'flex', minHeight: '100vh' }}>
+    <aside id="sidebar" class="sidebar" style={{
+      width: 220,
+      background: 'var(--surface)',
+      borderRight: '1px solid var(--border)',
+      padding: '24px 0',
+      display: 'flex',
+      flexDirection: 'column',
+      flexShrink: 0,
+    }}>
+      <div style={{ padding: '0 20px 24px', borderBottom: '1px solid var(--border)', marginBottom: 16 }}>
+        <h1 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--text-h)', margin: 0 }}>
+          Artina
+        </h1>
+        <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text)', margin: '4px 0 6px' }}>
+          Indicadores Macroeconómicos
+        </p>
+        <span id="update-badge" style={{
+          display: 'inline-block',
+          fontSize: 'var(--fs-xs)',
+          fontWeight: 'var(--fw-medium)',
+          color: 'var(--text)',
+          background: 'var(--surface2)',
+          padding: '3px 8px',
+          borderRadius: 6,
+        }}>—</span>
+      </div>
+
+      <nav style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '0 8px' }}>
+        {links.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              padding: '10px 12px',
+              borderRadius: 8,
+              fontSize: 'var(--fs-md)',
+              fontWeight: 'var(--fw-medium)',
+              textDecoration: 'none',
+              color: pathname === link.href ? 'var(--text-h)' : 'var(--text)',
+              background: pathname === link.href ? 'var(--surface2)' : 'transparent',
+              transition: 'all 0.15s',
+            }}
+          >
+            <span style={{ fontSize: 'var(--fs-lg)' }}>{link.icon}</span>
+            {link.label}
+            {link.href === '/alertas' && <AlertCount client:load />}
+          </a>
+        ))}
+      </nav>
+    </aside>
+
+    <main class="main" style={{
+      flex: 1,
+      padding: 'var(--main-padding)',
+      overflow: 'auto',
+      minWidth: 0,
+    }}>
+      <slot />
+    </main>
+  </div>
+
+  <div id="overlay" class="overlay"></div>
+
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const btn = document.getElementById('menu-btn');
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('overlay');
+      const badge = document.getElementById('update-badge');
+
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('visible');
+      }
+
+      if (btn) {
+        btn.addEventListener('click', () => {
+          sidebar.classList.toggle('open');
+          overlay.classList.toggle('visible');
+        });
+        overlay.addEventListener('click', closeSidebar);
+        document.querySelectorAll('.sidebar a').forEach((a) => {
+          a.addEventListener('click', closeSidebar);
+        });
+      }
+
+      if (badge) {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        badge.textContent = `Actualizado: ${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      }
+    });
+  </script>
+</body>
+</html>
