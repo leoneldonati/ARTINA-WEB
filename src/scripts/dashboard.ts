@@ -1,6 +1,7 @@
-import { fetchDolares } from '../services/dolarApi'
+import { fetchDolares, fetchMonthlyBrecha } from '../services/dolarApi'
 import { fetchRiesgoPais, fetchRiesgoPaisUltimo } from '../services/riesgoPaisApi'
 import { fetchPlazoFijo, fetchUva } from '../services/argentinaDatosApi'
+import { fiscalRatioForMonth, loadFiscalRatios } from '../services/fiscalApi'
 import {
   BCRA_SERIES,
   fetchVariableData,
@@ -10,12 +11,13 @@ import {
   monthlyAverageYearOverYearChange,
 } from '../services/bcraApi'
 import {
-  computeAnnualRealRate,
+  computeAnnualRealRateByMonth,
   computeIAIFromRaw,
   computeRealRate,
   sameIAIDimensions,
 } from '../services/inversionIndex'
 import {
+  latestMonthlyObservationAt,
   observationsWithinCalendarDays,
   percentChangeOverCalendarDays,
 } from '../services/seriesCalculations'
@@ -214,6 +216,9 @@ function renderMetrics(root: HTMLElement, data: {
 function renderIai(
   root: HTMLElement,
   history: ReturnType<typeof computeIAIFromRaw>,
+  fiscalPeriods: Awaited<ReturnType<typeof loadFiscalRatios>>,
+  latestInflationMonth: string | null,
+  latestRealRateMonth: string | null,
 ): void {
   const status = root.querySelector<HTMLElement>('[data-iai-status]')
   const content = root.querySelector<HTMLElement>('[data-iai-content]')
@@ -233,12 +238,14 @@ function renderIai(
     rating.style.setProperty('--rating-color', ratingColor(current.score))
   }
 
+  const currentFiscalRatio = fiscalRatioForMonth(fiscalPeriods, current.fecha)
   const coverage = root.querySelector<HTMLElement>('[data-iai-coverage]')
   if (coverage) {
     const scoredDimensions = [
       ['estabilidadMonetaria', 'estabilidad monetaria'],
       ['inflacion', 'inflación'],
       ['riesgoCambiario', 'riesgo cambiario'],
+      ['sostenibilidadFiscal', 'sostenibilidad fiscal'],
       ['retornoReal', 'retorno real'],
       ['riesgoPais', 'riesgo país'],
     ] as const
@@ -246,7 +253,25 @@ function renderIai(
       .filter(([key]) => current.breakdown[key] === null)
       .map(([, label]) => label)
     const missingNote = missing.length ? ` Sin datos: ${missing.join(', ')}.` : ''
-    coverage.textContent = `Cobertura: ${current.coverage}/5 dimensiones puntuables.${missingNote} Sostenibilidad fiscal no incluida por falta de datos.`
+    const [fiscalYear, fiscalMonth] = currentFiscalRatio?.fecha.split('-') ?? []
+    const formatMonth = (month: string | null): string | null => {
+      if (!month) return null
+      const [year, monthNumber] = month.split('-').map(Number)
+      return new Date(year, monthNumber - 1, 1)
+        .toLocaleDateString('es-AR', { month: 'long', year: 'numeric' })
+    }
+    const fiscalDate = currentFiscalRatio
+      ? formatMonth(currentFiscalRatio.fecha)
+      : null
+    const sourceCutoffs = [
+      latestInflationMonth ? `inflación ${formatMonth(latestInflationMonth)}` : null,
+      latestRealRateMonth ? `retorno real ${formatMonth(latestRealRateMonth)}` : null,
+      fiscalDate ? `fiscal ${fiscalDate}` : null,
+    ].filter((cutoff): cutoff is string => cutoff !== null)
+    const cutoffNote = sourceCutoffs.length
+      ? ` Últimos datos fuente: ${sourceCutoffs.join(' · ')}.`
+      : ''
+    coverage.textContent = `Cobertura: ${current.coverage}/6 dimensiones puntuables.${missingNote}${cutoffNote}`
   }
 
   const trendNode = root.querySelector<HTMLElement>('[data-iai-trend]')
@@ -263,7 +288,7 @@ function renderIai(
 
   const chart = root.querySelector<HTMLElement>('[data-iai-chart]')
   if (chart) {
-     renderAreaChart(chart, comparableHistory.map((entry) => ({ fecha: entry.fecha, valor: entry.score })), {
+    renderAreaChart(chart, comparableHistory.map((entry) => ({ fecha: entry.fecha, valor: entry.score })), {
       title: 'Historial del Índice de Atractivo de Inversión',
       description: 'Puntaje mensual del índice de atractivo de inversión.',
       color: ratingColor(current.score),
@@ -276,7 +301,21 @@ function renderIai(
     const value = current.breakdown[key]
     const valueNode = dimension.querySelector<HTMLElement>('[data-iai-value]')
     const bar = dimension.querySelector<HTMLElement>('[data-iai-bar]')
+    const detail = dimension.querySelector<HTMLElement>('[data-iai-fiscal-detail]')
     if (valueNode) valueNode.textContent = value === null ? 'Sin datos' : `${value} pts`
+    if (detail) {
+      const formatFiscalPercent = (ratio: number): string => {
+        const rounded = Math.abs(ratio) < 0.005 ? 0 : ratio
+        const formatted = rounded.toLocaleString('es-AR', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })
+        return `${rounded > 0 ? '+' : ''}${formatted}%`
+      }
+      detail.textContent = currentFiscalRatio
+        ? `Primario ${formatFiscalPercent(currentFiscalRatio.resultadoPrimarioPbi)} PIB · financiero ${formatFiscalPercent(currentFiscalRatio.resultadoFinancieroPbi)} PIB`
+        : 'Sin ratios fiscales recientes'
+    }
     if (bar) {
       bar.style.width = `${value ?? 0}%`
       bar.style.background = ratingColor(current.score)
@@ -439,6 +478,8 @@ async function mountDashboard(): Promise<void> {
     riskHistoryResult,
     riskLatestResult,
     termDepositResult,
+    brechaHistoryResult,
+    fiscalRatiosResult,
   ] = await Promise.all([
     capture(loadBcraSeries('M2 privado')),
     capture(loadBcraSeries('Base monetaria', {
@@ -457,6 +498,8 @@ async function mountDashboard(): Promise<void> {
     capture(fetchRiesgoPais()),
     capture(fetchRiesgoPaisUltimo()),
     capture(fetchPlazoFijo()),
+    capture(fetchMonthlyBrecha()),
+    capture(loadFiscalRatios()),
   ])
   if (!root.isConnected) return
 
@@ -507,6 +550,8 @@ async function mountDashboard(): Promise<void> {
     riskHistoryResult.failed,
     riskLatestResult.failed,
     termDepositResult.failed,
+    brechaHistoryResult.failed,
+    fiscalRatiosResult.failed,
   ]
   const warning = root.querySelector<HTMLElement>('[data-dashboard-warning]')
   if (warning) warning.hidden = !failures.some(Boolean)
@@ -528,6 +573,9 @@ async function mountDashboard(): Promise<void> {
   const inflationAnnualByMonth = findLatestByMonth(inflationAnnualData)
   const remByMonth = findLatestByMonth(remData)
   const badlarByMonth = findLatestByMonth(badlarData)
+  const realRateByMonth = computeAnnualRealRateByMonth(badlarByMonth, inflationAnnualByMonth)
+  const brechaByMonth = brechaHistoryResult.value ?? {}
+  const fiscalPeriods = fiscalRatiosResult.value ?? []
   const riskByMonth: Record<string, number> = {}
   for (const entry of riskHistory) riskByMonth[entry.fecha.slice(0, 7)] = entry.valor
   if (riskLatest) riskByMonth[riskLatest.fecha.slice(0, 7)] = riskLatest.valor
@@ -539,6 +587,8 @@ async function mountDashboard(): Promise<void> {
     ...Object.keys(inflationAnnualByMonth),
     ...Object.keys(remByMonth),
     ...Object.keys(badlarByMonth),
+    ...Object.keys(brechaByMonth),
+    ...fiscalPeriods.map((period) => period.fecha),
     ...Object.keys(riskByMonth),
   ])
   const orderedMonths = [...months].sort()
@@ -547,20 +597,23 @@ async function mountDashboard(): Promise<void> {
     rawByMonth[month] = {
       m2PrivadoVar: m2ByMonth[month] ?? null,
       baseMonetariaVar: baseByMonth[month] ?? null,
-      inflacionMensual: inflationMonthlyByMonth[month] ?? null,
-      inflacionInteranual: inflationAnnualByMonth[month] ?? null,
-      remExpectativa: remByMonth[month] ?? null,
-      brechaCambiaria: null,
-      deudaPBI: null,
-      badlarRealExPost: computeAnnualRealRate(
-        badlarByMonth[month] ?? null,
-        inflationAnnualByMonth[month] ?? null,
-      ),
+      inflacionMensual: latestMonthlyObservationAt(inflationMonthlyByMonth, month, 1)?.valor ?? null,
+      inflacionInteranual: latestMonthlyObservationAt(inflationAnnualByMonth, month, 1)?.valor ?? null,
+      remExpectativa: latestMonthlyObservationAt(remByMonth, month, 1)?.valor ?? null,
+      brechaCambiaria: brechaByMonth[month] ?? null,
+      resultadoPrimarioPbi: fiscalRatioForMonth(fiscalPeriods, month)?.resultadoPrimarioPbi ?? null,
+      resultadoFinancieroPbi: fiscalRatioForMonth(fiscalPeriods, month)?.resultadoFinancieroPbi ?? null,
+      badlarRealExPost: latestMonthlyObservationAt(realRateByMonth, month, 1)?.valor ?? null,
       riesgoPais: riskByMonth[month] ?? null,
     }
   }
   const iaiHistory = computeIAIFromRaw(rawByMonth)
-  renderIai(root, iaiHistory)
+  const latestInflationMonth = Object.keys(inflationMonthlyByMonth)
+    .filter((month) => month in inflationAnnualByMonth)
+    .sort()
+    .at(-1) ?? null
+  const latestRealRateMonth = Object.keys(realRateByMonth).sort().at(-1) ?? null
+  renderIai(root, iaiHistory, fiscalPeriods, latestInflationMonth, latestRealRateMonth)
 
   dollarRefreshInterval = window.setInterval(() => void refreshDollars(root), 300_000)
 }

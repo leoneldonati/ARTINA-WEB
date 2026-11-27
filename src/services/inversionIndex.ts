@@ -7,6 +7,8 @@ const BOUNDS = {
   inflacionInteranual: { best: 10, worst: 300 },
   remExpectativa: { best: 10, worst: 250 },
   brechaCambiaria: { best: 0, worst: 250 },
+  resultadoPrimarioPbi: { best: 2, worst: -6 },
+  resultadoFinancieroPbi: { best: 1, worst: -8 },
   badlarReal: { best: 15, worst: -50 },
   riesgoPais: { best: 300, worst: 2500 },
 } as const
@@ -24,6 +26,7 @@ const SCORED_DIMENSIONS: (keyof IAIBreakdown)[] = [
   'estabilidadMonetaria',
   'inflacion',
   'riesgoCambiario',
+  'sostenibilidadFiscal',
   'retornoReal',
   'riesgoPais',
 ]
@@ -46,6 +49,28 @@ function scoreHigher(v: number | null, best: number, worst: number): number | nu
 
 function roundScore(value: number | null): number | null {
   return value === null ? null : Math.round(value)
+}
+
+function computeFiscalSustainabilityScore(raw: RawIndicators): number | null {
+  const primary = scoreHigher(
+    raw.resultadoPrimarioPbi,
+    BOUNDS.resultadoPrimarioPbi.best,
+    BOUNDS.resultadoPrimarioPbi.worst,
+  )
+  const financial = scoreHigher(
+    raw.resultadoFinancieroPbi,
+    BOUNDS.resultadoFinancieroPbi.best,
+    BOUNDS.resultadoFinancieroPbi.worst,
+  )
+  const parts = [
+    { score: primary, weight: 0.6 },
+    { score: financial, weight: 0.4 },
+  ].filter((part): part is { score: number; weight: number } => part.score !== null)
+
+  return parts.length
+    ? Math.round(parts.reduce((sum, part) => sum + part.score * part.weight, 0) /
+        parts.reduce((sum, part) => sum + part.weight, 0))
+    : null
 }
 
 /**
@@ -79,6 +104,23 @@ export function computeAnnualRealRate(
   inflationAnnualPercent: number | null,
 ): number | null {
   return computeRealRate(effectiveAnnualPercent, inflationAnnualPercent)
+}
+
+/**
+ * Calculate annual ex-post real rates only for months where both series
+ * have observations. This prevents pairing a current rate with older CPI.
+ */
+export function computeAnnualRealRateByMonth(
+  nominalByMonth: Record<string, number>,
+  inflationByMonth: Record<string, number>,
+): Record<string, number> {
+  const ratesByMonth: Record<string, number> = {}
+  for (const month of Object.keys(nominalByMonth)) {
+    if (!(month in inflationByMonth)) continue
+    const rate = computeAnnualRealRate(nominalByMonth[month], inflationByMonth[month])
+    if (rate !== null) ratesByMonth[month] = rate
+  }
+  return ratesByMonth
 }
 
 function getRating(score: number): Rating {
@@ -125,8 +167,7 @@ export function computeIAI(raw: RawIndicators): {
         BOUNDS.brechaCambiaria.worst,
       ),
     ),
-    // Debt-to-GDP is not currently sourced, so it remains unavailable.
-    sostenibilidadFiscal: null,
+    sostenibilidadFiscal: computeFiscalSustainabilityScore(raw),
     retornoReal: roundScore(
       scoreHigher(raw.badlarRealExPost, BOUNDS.badlarReal.best, BOUNDS.badlarReal.worst),
     ),

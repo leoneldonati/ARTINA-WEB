@@ -1,4 +1,4 @@
-import { fetchDolares } from '../services/dolarApi'
+import { fetchDolares, fetchMonthlyBrecha } from '../services/dolarApi'
 import { fetchRiesgoPais, fetchRiesgoPaisUltimo } from '../services/riesgoPaisApi'
 import {
   BCRA_SERIES,
@@ -9,11 +9,15 @@ import {
   monthlyAverageYearOverYearChange,
 } from '../services/bcraApi'
 import {
-  computeAnnualRealRate,
+  computeAnnualRealRateByMonth,
   computeIAIFromRaw,
   sameIAIDimensions,
 } from '../services/inversionIndex'
-import { percentChangeOverCalendarDays } from '../services/seriesCalculations'
+import {
+  latestMonthlyObservationAt,
+  percentChangeOverCalendarDays,
+} from '../services/seriesCalculations'
+import { fiscalRatioForMonth, loadFiscalRatios } from '../services/fiscalApi'
 import { RULES } from '../features/alerts/rules'
 import type { AlertDataContext, AlertInstance, AlertSeverity } from '../features/alerts/types'
 import type { BcraDataPoint, RawIndicators, RiesgoPaisEntry } from '../types'
@@ -91,6 +95,8 @@ function computeAlertData(data: {
   rem: BcraDataPoint[]
   badlar: BcraDataPoint[]
   dollars: Awaited<ReturnType<typeof fetchDolares>>
+  brechaByMonth: Record<string, number>
+  fiscalPeriods: Awaited<ReturnType<typeof loadFiscalRatios>>
   riskHistory: RiesgoPaisEntry[]
   riskLatest: RiesgoPaisEntry | null
   failedSources: boolean
@@ -114,6 +120,9 @@ function computeAlertData(data: {
   const inflationAnnualByMonth = findLatestByMonth(data.inflationAnnual)
   const remByMonth = findLatestByMonth(data.rem)
   const badlarByMonth = findLatestByMonth(data.badlar)
+  const badlarRealByMonth = computeAnnualRealRateByMonth(badlarByMonth, inflationAnnualByMonth)
+  const brechaByMonth = data.brechaByMonth
+  const fiscalPeriods = data.fiscalPeriods
   const riskByMonth: Record<string, number> = {}
   for (const entry of riskHistory) riskByMonth[entry.fecha.slice(0, 7)] = entry.valor
   if (currentRisk) riskByMonth[currentRisk.fecha.slice(0, 7)] = currentRisk.valor
@@ -125,6 +134,8 @@ function computeAlertData(data: {
     ...Object.keys(inflationAnnualByMonth),
     ...Object.keys(remByMonth),
     ...Object.keys(badlarByMonth),
+    ...Object.keys(brechaByMonth),
+    ...fiscalPeriods.map((period) => period.fecha),
     ...Object.keys(riskByMonth),
   ])].sort()
   const rawByMonth: Record<string, RawIndicators> = {}
@@ -133,15 +144,13 @@ function computeAlertData(data: {
     rawByMonth[month] = {
       m2PrivadoVar: m2ByMonth[month] ?? null,
       baseMonetariaVar: baseByMonth[month] ?? null,
-      inflacionMensual: inflationMonthlyByMonth[month] ?? null,
-      inflacionInteranual: inflationAnnualByMonth[month] ?? null,
-      remExpectativa: remByMonth[month] ?? null,
-      brechaCambiaria: null,
-      deudaPBI: null,
-      badlarRealExPost: computeAnnualRealRate(
-        badlarByMonth[month] ?? null,
-        inflationAnnualByMonth[month] ?? null,
-      ),
+      inflacionMensual: latestMonthlyObservationAt(inflationMonthlyByMonth, month, 1)?.valor ?? null,
+      inflacionInteranual: latestMonthlyObservationAt(inflationAnnualByMonth, month, 1)?.valor ?? null,
+      remExpectativa: latestMonthlyObservationAt(remByMonth, month, 1)?.valor ?? null,
+      brechaCambiaria: brechaByMonth[month] ?? null,
+      resultadoPrimarioPbi: fiscalRatioForMonth(fiscalPeriods, month)?.resultadoPrimarioPbi ?? null,
+      resultadoFinancieroPbi: fiscalRatioForMonth(fiscalPeriods, month)?.resultadoFinancieroPbi ?? null,
+      badlarRealExPost: latestMonthlyObservationAt(badlarRealByMonth, month, 1)?.valor ?? null,
       riesgoPais: riskByMonth[month] ?? null,
     }
   }
@@ -179,7 +188,7 @@ function computeAlertData(data: {
         mensual: findLatestValue(data.inflationMonthly),
         interanual: inflationAnnual,
       },
-      badlarRealExPost: computeAnnualRealRate(findLatestValue(data.badlar), inflationAnnual),
+      badlarRealExPost: latestMonthlyObservationAt(badlarRealByMonth, Object.keys(badlarRealByMonth).sort().at(-1) ?? '', 0)?.valor ?? null,
     },
     failedSources: data.failedSources,
   }
@@ -200,6 +209,8 @@ async function fetchAlertData(): Promise<AlertData> {
       dollars,
       riskHistory,
       riskLatest,
+      brechaHistory,
+      fiscalRatios,
     ] = await Promise.all([
       capture(loadBcraSeries('M2 privado')),
       capture(loadBcraSeries('Base monetaria', {
@@ -215,9 +226,23 @@ async function fetchAlertData(): Promise<AlertData> {
       capture(fetchDolares()),
       capture(fetchRiesgoPais()),
       capture(fetchRiesgoPaisUltimo()),
+      capture(fetchMonthlyBrecha()),
+      capture(loadFiscalRatios()),
     ])
 
-    const results = [m2, base, inflationMonthly, inflationAnnual, rem, badlar, dollars, riskHistory, riskLatest]
+    const results = [
+      m2,
+      base,
+      inflationMonthly,
+      inflationAnnual,
+      rem,
+      badlar,
+      dollars,
+      riskHistory,
+      riskLatest,
+      brechaHistory,
+      fiscalRatios,
+    ]
     const value = computeAlertData({
       m2: m2.value ?? [],
       base: base.value ?? [],
@@ -226,6 +251,8 @@ async function fetchAlertData(): Promise<AlertData> {
       rem: rem.value ?? [],
       badlar: badlar.value ?? [],
       dollars: dollars.value ?? [],
+      brechaByMonth: brechaHistory.value ?? {},
+      fiscalPeriods: fiscalRatios.value ?? [],
       riskHistory: riskHistory.value ?? [],
       riskLatest: riskLatest.value ?? null,
       failedSources: results.some((result) => result.failed),

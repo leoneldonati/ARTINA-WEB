@@ -3,6 +3,37 @@ export interface DatedValue {
   valor: number
 }
 
+/**
+ * Returns the last available monthly observation at or before `month`,
+ * optionally carrying it forward for a limited number of months.
+ */
+export function latestMonthlyObservationAt(
+  valuesByMonth: Record<string, number>,
+  month: string,
+  maxAgeMonths = 0,
+): DatedValue | null {
+  if (
+    !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ||
+    !Number.isInteger(maxAgeMonths) ||
+    maxAgeMonths < 0
+  ) {
+    return null
+  }
+
+  const [year, monthNumber] = month.split('-').map(Number)
+  const targetIndex = year * 12 + monthNumber - 1
+  for (let age = 0; age <= maxAgeMonths; age += 1) {
+    const index = targetIndex - age
+    const candidateYear = Math.floor(index / 12)
+    const candidateMonth = (index % 12) + 1
+    const fecha = `${candidateYear}-${String(candidateMonth).padStart(2, '0')}`
+    const valor = valuesByMonth[fecha]
+    if (typeof valor === 'number' && Number.isFinite(valor)) return { fecha, valor }
+  }
+
+  return null
+}
+
 function dateOnly(value: string): string | null {
   const date = value.slice(0, 10)
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null

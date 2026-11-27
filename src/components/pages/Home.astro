@@ -84,7 +84,7 @@ import CreditRatingCards from '../CreditRatingCards.astro'
       <div>
         <p class="eyebrow" id="iai-title">Indicador de Atractivo de Inversión (IAI)</p>
         <p class="coverage-note">
-          Indicador propio y orientativo: sus ponderaciones y umbrales son heurísticos; no es una proyección ni una recomendación de inversión.
+          Indicador propio y orientativo: sus ponderaciones y umbrales son heurísticos; no es una proyección ni una recomendación de inversión. El riesgo cambiario se aproxima con la brecha entre los precios de venta blue y oficial, usando el último dato coincidente de cada mes. La sostenibilidad fiscal es un proxy de flujo: resultado primario (60%) y financiero (40%) del SPNF, acumulados en cuatro trimestres como porcentaje del PIB nominal del mismo período; no incluye el stock ni el perfil de vencimientos de la deuda.
         </p>
       </div>
       <span class="heuristic-label">Indicador heurístico</span>
@@ -118,7 +118,8 @@ import CreditRatingCards from '../CreditRatingCards.astro'
           <div class="bar-track"><span data-iai-bar></span></div>
         </div>
         <div class="dimension" data-iai-dimension="sostenibilidadFiscal">
-          <div><span>Sostenibilidad Fiscal</span><strong data-iai-value>—</strong></div>
+          <div><span>Sostenibilidad Fiscal (proxy)</span><strong data-iai-value>—</strong></div>
+          <small class="dimension-detail" data-iai-fiscal-detail></small>
           <div class="bar-track"><span data-iai-bar></span></div>
         </div>
         <div class="dimension" data-iai-dimension="retornoReal">
@@ -359,6 +360,7 @@ import CreditRatingCards from '../CreditRatingCards.astro'
   .iai-chart { height: 8.75rem; margin: var(--space-4) 0 var(--space-5); }
   .breakdown { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); margin: var(--space-4) 0; }
   .dimension > div:first-child { display: flex; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-1); color: var(--text); font-size: var(--fs-sm); }
+  .dimension-detail { display: block; margin: 0 0 var(--space-1); color: var(--text); font-size: var(--fs-xs); }
   .dimension strong { color: var(--text-h); }
   .bar-track { height: 0.5rem; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface2); }
   .bar-track span { display: block; height: 100%; border-radius: inherit; background: var(--blue); opacity: 0.8; }

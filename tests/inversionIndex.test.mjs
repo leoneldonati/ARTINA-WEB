@@ -4,16 +4,20 @@ import { findLatestByMonth, monthlyAverageYearOverYearChange } from '../src/serv
 import { annualizeNominalRate } from '../src/services/interestRates.ts'
 import {
   computeAnnualRealRate,
+  computeAnnualRealRateByMonth,
   computeRealRate,
   computeIAI,
   getRating,
   sameIAIDimensions,
 } from '../src/services/inversionIndex.ts'
 import {
+  latestMonthlyObservationAt,
   observationsWithinCalendarDays,
   percentChangeOverCalendarDays,
 } from '../src/services/seriesCalculations.ts'
 import { normalizeLetrasResponse } from '../src/services/argentinaDatosApi.ts'
+import { calculateFiscalRatios, fiscalRatioForMonth } from '../src/services/fiscalApi.ts'
+import { groupMonthlyBrecha } from '../src/services/dolarApi.ts'
 import { RULES } from '../src/features/alerts/rules.ts'
 
 const completeIndicators = {
@@ -23,7 +27,8 @@ const completeIndicators = {
   inflacionInteranual: 40,
   remExpectativa: 35,
   brechaCambiaria: 20,
-  deudaPBI: null,
+  resultadoPrimarioPbi: 1,
+  resultadoFinancieroPbi: 0,
   badlarRealExPost: 5,
   riesgoPais: 900,
 }
@@ -39,6 +44,25 @@ test('real return uses Fisher when rates share the same 30-day horizon', () => {
   assert.ok(Math.abs(computeRealRate(4, 3) - 0.9709) < 0.001)
   assert.equal(computeRealRate(null, 3), null)
   assert.equal(computeRealRate(4, -100), null)
+})
+
+test('monthly ex-post real rates only combine matched BADLAR and inflation months', () => {
+  assert.deepEqual(
+    computeAnnualRealRateByMonth(
+      { '2026-10': 25, '2026-11': 24 },
+      { '2026-10': 33 },
+    ),
+    { '2026-10': computeAnnualRealRate(25, 33) },
+  )
+})
+
+test('IAI uses the latest published monthly observation for one following month', () => {
+  const values = { '2026-10': 2.2 }
+  assert.deepEqual(latestMonthlyObservationAt(values, '2026-11', 1), {
+    fecha: '2026-10',
+    valor: 2.2,
+  })
+  assert.equal(latestMonthlyObservationAt(values, '2026-12', 1), null)
 })
 
 test('30-day deposit TEA annualizes the contract period on a 365-day basis', () => {
@@ -76,6 +100,58 @@ test('monthly grouping chooses the latest observation even when BCRA data is des
   )
 })
 
+test('monthly currency gap uses the latest common dated blue and official sell quotes', () => {
+  const result = groupMonthlyBrecha(
+    [
+      { casa: 'blue', fecha: '2026-01-30', venta: 1200 },
+      { casa: 'blue', fecha: '2026-01-31', venta: 1300 },
+      { casa: 'blue', fecha: '2026-02-02', venta: 1500 },
+      { casa: 'blue', fecha: '2026-02-03', venta: Number.NaN },
+    ],
+    [
+      { casa: 'oficial', fecha: '2026-01-30', venta: 1000 },
+      { casa: 'oficial', fecha: '2026-01-31', venta: 1000 },
+      { casa: 'oficial', fecha: '2026-02-03', venta: 1000 },
+    ],
+  )
+
+  assert.deepEqual(result, { '2026-01': 30 })
+})
+
+test('fiscal ratios use matching four-quarter primary and financial balances over nominal GDP', () => {
+  const result = calculateFiscalRatios([
+    ['2025-01-01', 10, 5, 100],
+    ['2025-04-01', 20, 10, 100],
+    ['2025-07-01', 30, 15, 100],
+    ['2025-10-01', 40, 20, 100],
+    ['2026-01-01', 500, 250, null],
+  ])
+
+  assert.deepEqual(result, [{
+    fecha: '2025-12',
+    resultadoPrimarioPbi: 25,
+    resultadoFinancieroPbi: 12.5,
+  }])
+})
+
+test('fiscal ratio does not bridge missing quarters and expires after five months', () => {
+  const periods = calculateFiscalRatios([
+    ['2025-01-01', 10, 5, 100],
+    ['2025-04-01', 20, 10, 100],
+    ['2025-10-01', 40, 20, 100],
+    ['2026-01-01', 50, 25, 100],
+    ['2026-04-01', 60, 30, 100],
+  ])
+
+  assert.deepEqual(periods, [])
+  assert.equal(fiscalRatioForMonth([
+    { fecha: '2026-06', resultadoPrimarioPbi: 1, resultadoFinancieroPbi: 0.5 },
+  ], '2026-11')?.fecha, '2026-06')
+  assert.equal(fiscalRatioForMonth([
+    { fecha: '2026-06', resultadoPrimarioPbi: 1, resultadoFinancieroPbi: 0.5 },
+  ], '2026-12'), null)
+})
+
 test('base monetary growth uses complete calendar-month average balances', () => {
   const result = monthlyAverageYearOverYearChange([
     { fecha: '2024-02-10', valor: 999 },
@@ -91,11 +167,21 @@ test('base monetary growth uses complete calendar-month average balances', () =>
   assert.ok(Math.abs(result[0].valor - 10) < 1e-10)
 })
 
-test('IAI excludes unavailable fiscal data and reports observable coverage', () => {
+test('IAI includes fiscal sustainability when primary and financial ratios are available', () => {
   const result = computeIAI(completeIndicators)
+  assert.equal(result.coverage, 6)
+  assert.ok(result.breakdown.sostenibilidadFiscal >= 0 && result.breakdown.sostenibilidadFiscal <= 100)
+  assert.ok(result.score >= 0 && result.score <= 100)
+})
+
+test('fiscal sustainability remains unavailable when both fiscal ratios are missing', () => {
+  const result = computeIAI({
+    ...completeIndicators,
+    resultadoPrimarioPbi: null,
+    resultadoFinancieroPbi: null,
+  })
   assert.equal(result.coverage, 5)
   assert.equal(result.breakdown.sostenibilidadFiscal, null)
-  assert.ok(result.score >= 0 && result.score <= 100)
 })
 
 test('IAI score bands use neutral labels rather than investment recommendations', () => {
@@ -108,13 +194,15 @@ test('IAI score bands use neutral labels rather than investment recommendations'
 
 test('IAI requires at least four observable dimensions', () => {
   const enoughData = computeIAI({ ...completeIndicators, riesgoPais: null })
-  assert.equal(enoughData.coverage, 4)
+  assert.equal(enoughData.coverage, 5)
   assert.notEqual(enoughData.score, null)
 
   const insufficientData = computeIAI({
     ...completeIndicators,
     riesgoPais: null,
     brechaCambiaria: null,
+    resultadoPrimarioPbi: null,
+    resultadoFinancieroPbi: null,
   })
   assert.equal(insufficientData.coverage, 3)
   assert.equal(insufficientData.score, null)

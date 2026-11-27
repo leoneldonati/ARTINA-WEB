@@ -77,7 +77,8 @@ export interface RawIndicators {
   inflacionInteranual: number | null
   remExpectativa: number | null
   brechaCambiaria: number | null
-  deudaPBI: number | null
+  resultadoPrimarioPbi: number | null
+  resultadoFinancieroPbi: number | null
   badlarRealExPost: number | null
   riesgoPais: number | null
 }
