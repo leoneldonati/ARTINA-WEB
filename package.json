@@ -14,9 +14,11 @@
     "test": "node --experimental-strip-types --experimental-specifier-resolution=node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@astrojs/netlify": "^8.0.0",
     "@tailwindcss/vite": "^4.3.1",
     "astro": "^7.0.2",
     "tailwindcss": "^4.3.1"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
   }
 }
