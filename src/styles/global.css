@@ -278,6 +278,219 @@ button {
   -webkit-overflow-scrolling: touch;
 }
 
+.data-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-base);
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--space-3) var(--space-5);
+}
+
+.data-table th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.05em;
+  text-align: start;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.data-table tbody tr {
+  border-block-start: 1px solid var(--border);
+  transition: background-color 120ms ease;
+}
+
+.data-table tbody tr:hover {
+  background: var(--surface2);
+}
+
+.data-table--quotes {
+  min-inline-size: 34rem;
+  font-size: var(--fs-md);
+}
+
+.data-table--quotes th:not(:first-child),
+.data-table--quotes td:not(:first-child),
+.data-table--term-deposits th:nth-child(n + 3),
+.data-table--term-deposits td:nth-child(n + 3),
+.data-table--treasury th:nth-child(n + 2),
+.data-table--treasury td:nth-child(n + 2) {
+  text-align: end;
+}
+
+.data-table--quotes td:first-child,
+.data-table--fci td:first-child {
+  color: var(--text-h);
+  font-weight: var(--fw-medium);
+}
+
+.data-table--term-deposits {
+  min-inline-size: 48rem;
+}
+
+.data-table--term-deposits th {
+  font-size: var(--fs-xs);
+}
+
+.data-table--term-deposits td {
+  white-space: nowrap;
+}
+
+.data-table--term-deposits tbody tr:hover,
+.data-table--term-deposits tbody tr[data-top='true'] {
+  background: color-mix(in srgb, var(--green) 5%, white);
+}
+
+.data-table--term-deposits td:first-child {
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+.data-table--term-deposits td:nth-child(2) {
+  color: var(--text-h);
+  font-weight: var(--fw-medium);
+}
+
+.data-table--treasury {
+  min-inline-size: 44rem;
+}
+
+.data-table--treasury td {
+  white-space: nowrap;
+}
+
+.data-table--treasury td:first-child {
+  color: var(--text-h);
+  font-family: monospace;
+  font-weight: var(--fw-bold);
+}
+
+.data-table--treasury .maturity-track {
+  inline-size: 100%;
+  min-inline-size: 7.5rem;
+  block-size: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface2);
+}
+
+.data-table--treasury .maturity-bar {
+  block-size: 100%;
+  border-radius: inherit;
+  transition: width 0.3s;
+}
+
+.data-table--fci {
+  min-inline-size: 52rem;
+}
+
+.data-table--fci th:nth-child(2),
+.data-table--fci td:nth-child(2) {
+  text-align: center;
+}
+
+.data-table--fci th:nth-child(n + 3),
+.data-table--fci td:nth-child(n + 3) {
+  text-align: end;
+}
+
+.data-table--fci .horizon {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.data-table--ratings {
+  min-inline-size: 34rem;
+}
+
+.data-table--ratings th,
+.data-table--ratings td {
+  text-align: center;
+}
+
+.data-table--ratings th:first-child,
+.data-table--ratings td:first-child {
+  text-align: start;
+}
+
+.data-table--ratings th:last-child,
+.data-table--ratings td:last-child {
+  text-align: end;
+}
+
+.data-table--ratings tbody tr {
+  border-block-start: 0;
+}
+
+.data-table--ratings td {
+  border-block-end: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.data-table--ratings tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+.data-table--ratings td:first-child {
+  color: var(--text-h);
+  font-weight: var(--fw-semibold);
+}
+
+.data-table--ratings td:nth-child(n + 3) {
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.data-table--credit-cards {
+  font-size: var(--fs-sm);
+}
+
+.data-table--credit-cards thead th {
+  letter-spacing: 0.04em;
+}
+
+.data-table--credit-cards thead th:not(:first-child),
+.data-table--credit-cards tbody td {
+  text-align: end;
+}
+
+.data-table--credit-cards tbody th {
+  color: var(--text-h);
+  font-weight: var(--fw-semibold);
+  text-align: start;
+}
+
+.data-table--credit-cards tbody td {
+  color: var(--text);
+}
+
+.data-table--credit-cards tbody tr {
+  border-block-start: 0;
+}
+
+.data-table--credit-cards tbody th,
+.data-table--credit-cards tbody td {
+  border-block-end: 1px solid var(--border);
+}
+
+.data-table--credit-cards tbody tr:last-child th,
+.data-table--credit-cards tbody tr:last-child td {
+  border-block-end: 0;
+}
+
 .table-wrap:focus-visible {
   outline-offset: 2px;
 }

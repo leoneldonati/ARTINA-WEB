@@ -14,7 +14,7 @@ const formatDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateSt
   <h3 id="credit-rating-title">Calificación deuda soberana</h3>
 
   <div class="table-wrap" role="region" aria-label="Tabla de ratings soberanos" tabindex="0">
-    <table>
+    <table class="data-table data-table--credit-cards">
       <caption class="sr-only">Calificaciones actuales de deuda soberana por agencia</caption>
       <thead>
         <tr>
@@ -88,50 +88,6 @@ const formatDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateSt
     border: 0;
     border-radius: 0;
     box-shadow: none;
-  }
-
-  table {
-    inline-size: 100%;
-    border-collapse: collapse;
-    font-size: var(--fs-sm);
-    text-align: start;
-  }
-
-  th,
-  td {
-    padding: var(--space-3) var(--space-2);
-    border-block-end: 1px solid var(--border);
-    white-space: nowrap;
-  }
-
-  thead th {
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.04em;
-    text-align: start;
-    text-transform: uppercase;
-  }
-
-  thead th:not(:first-child),
-  tbody td {
-    text-align: end;
-  }
-
-  tbody th {
-    color: var(--text-h);
-    font-weight: var(--fw-semibold);
-    text-align: start;
-  }
-
-  tbody td {
-    color: var(--text);
-  }
-
-  tbody tr:last-child th,
-  tbody tr:last-child td {
-    border-block-end: 0;
   }
 
   .rating-badge {

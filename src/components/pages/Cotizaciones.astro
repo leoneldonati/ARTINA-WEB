@@ -9,7 +9,7 @@
   </p>
 
   <div class="table-wrap" data-cotizaciones-table role="region" aria-label="Tabla de cotizaciones" tabindex="0" hidden>
-    <table>
+    <table class="data-table data-table--quotes">
       <caption class="sr-only">Cotizaciones de dólar en Argentina</caption>
       <thead>
         <tr>
@@ -48,51 +48,6 @@
 
   .table-wrap {
     margin-block-end: var(--space-6);
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    min-width: 34rem;
-    border-collapse: collapse;
-    font-size: var(--fs-md);
-  }
-
-  th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    padding: var(--space-3) var(--space-5);
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.05em;
-    text-align: left;
-    text-transform: uppercase;
-  }
-
-  th:not(:first-child),
-  td:not(:first-child) {
-    text-align: right;
-  }
-
-  tbody tr {
-    border-top: 1px solid var(--border);
-    transition: background 0.1s;
-  }
-
-  tbody tr:hover {
-    background: var(--surface2);
-  }
-
-  td {
-    padding: var(--space-3) var(--space-5);
-  }
-
-  td:first-child {
-    color: var(--text-h);
-    font-weight: var(--fw-medium);
   }
 
   .chart-card {

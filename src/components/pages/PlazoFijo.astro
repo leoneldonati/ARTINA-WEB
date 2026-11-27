@@ -20,7 +20,7 @@
   </div>
 
   <div class="table-wrap" data-plazo-fijo-table role="region" aria-label="Tabla de tasas de plazo fijo" tabindex="0" hidden>
-    <table>
+    <table class="data-table data-table--term-deposits">
       <caption class="sr-only">Tasas de plazo fijo informadas por entidad</caption>
       <thead>
         <tr>
@@ -63,8 +63,7 @@
     margin-block-end: var(--space-6);
   }
 
-  .summary-card,
-  .table-wrap {
+  .summary-card {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: var(--surface);
@@ -93,63 +92,6 @@
 
   .summary-value--green {
     color: var(--green);
-  }
-
-  .table-wrap {
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    min-width: 48rem;
-    border-collapse: collapse;
-    font-size: var(--fs-base);
-  }
-
-  th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    padding: var(--space-3) var(--space-5);
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
-    letter-spacing: 0.05em;
-    text-align: left;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  th:nth-child(n + 3),
-  td:nth-child(n + 3) {
-    text-align: right;
-  }
-
-  tbody tr {
-    border-top: 1px solid var(--border);
-    transition: background 0.1s;
-  }
-
-  tbody tr:hover,
-  tbody tr[data-top='true'] {
-    background: color-mix(in srgb, var(--green) 5%, white);
-  }
-
-  td {
-    padding: var(--space-3) var(--space-5);
-    white-space: nowrap;
-  }
-
-  td:first-child {
-    color: var(--text);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-bold);
-  }
-
-  td:nth-child(2) {
-    color: var(--text-h);
-    font-weight: var(--fw-medium);
   }
 
   :global(.entity) {
