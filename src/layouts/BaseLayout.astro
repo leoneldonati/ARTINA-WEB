@@ -36,13 +36,16 @@ const links = [
 <body>
   <header class="topbar">
     <button id="menu-btn" type="button" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">☰</button>
+    <img class="topbar-mark" src="/artina-mark.svg" alt="" aria-hidden="true" />
     <h1>{title === "Dashboard" ? "Artina" : title}</h1>
   </header>
 
   <div class="layout">
     <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
       <div class="sidebar-brand">
-        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-mark" aria-hidden="true">
+          <img src="/artina-mark.svg" alt="" />
+        </span>
         <div class="brand-copy">
           <h1>Artina</h1>
           <p>Indicadores macroeconómicos</p>

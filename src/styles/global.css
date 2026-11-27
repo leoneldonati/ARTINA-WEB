@@ -135,11 +135,15 @@ button {
   block-size: 2.5rem;
   flex: 0 0 2.5rem;
   place-items: center;
+  padding: 0.3rem;
   border-radius: var(--radius-md);
   background: var(--blue-dim);
-  color: var(--blue);
-  font-size: 1.25rem;
-  font-weight: var(--fw-bold);
+}
+
+.brand-mark img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 .brand-copy {
@@ -456,6 +460,12 @@ main {
     font-weight: var(--fw-semibold);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .topbar-mark {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    flex: 0 0 1.75rem;
   }
 
   #menu-btn {
