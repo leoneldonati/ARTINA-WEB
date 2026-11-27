@@ -7,15 +7,16 @@ const gradeColors: Record<string, string> = {
 };
 const specColor = gradeColors.speculative;
 const upgrades = RATING_HISTORY.filter((h) => h.direction === "upgrade").length;
+const formatDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("es-AR");
 ---
-<div style={{
+<div class="credit-rating-card" style={{
   background: 'var(--surface)',
   boxShadow: 'var(--card-shadow)',
   border: '1px solid var(--border)',
   borderRadius: 12,
   padding: 'var(--card-padding)',
   transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
-}} onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--text-h)22'; e.currentTarget.style.boxShadow = '0 6px 24px rgba(0,0,0,0.25)' }} onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = 'var(--card-shadow)' }}>
+}}>
   <p style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-semibold)', color: 'var(--text)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 12px' }}>
     Calificación Deuda Soberana
   </p>
@@ -32,9 +33,7 @@ const upgrades = RATING_HISTORY.filter((h) => h.direction === "upgrade").length;
       </thead>
       <tbody>
         {CREDIT_RATINGS.map((cr) => (
-          <tr key={cr.agency} style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.1s', cursor: 'pointer' }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface2)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}>
+          <tr key={cr.agency} class="rating-row" style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.1s' }}>
             <td style={{ padding: '10px 8px 10px 0', color: 'var(--text-h)', fontWeight: 'var(--fw-semibold)' }}>
               {cr.agency}
             </td>
@@ -56,7 +55,7 @@ const upgrades = RATING_HISTORY.filter((h) => h.direction === "upgrade").length;
               {cr.outlook}
             </td>
             <td style={{ textAlign: 'right', padding: '10px 0 10px 8px', color: 'var(--text)', fontSize: 'var(--fs-xs)' }}>
-              {new Date(cr.date).toLocaleDateString('es-AR')}
+              {formatDate(cr.date)}
             </td>
           </tr>
         ))}
@@ -106,10 +105,21 @@ const upgrades = RATING_HISTORY.filter((h) => h.direction === "upgrade").length;
             }}>
               {ch.toRating}
             </span>
-            <span style={{ color: 'var(--text)', opacity: 0.5 }}>{new Date(ch.date).toLocaleDateString('es-AR')}</span>
+            <span style={{ color: 'var(--text)', opacity: 0.5 }}>{formatDate(ch.date)}</span>
           </div>
         ))}
       </div>
     </div>
   )}
 </div>
+
+<style>
+  .credit-rating-card {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .credit-rating-card:hover {
+    border-color: color-mix(in srgb, var(--text-h) 13%, var(--border));
+    box-shadow: 0 6px 24px rgba(0,0,0,.25);
+  }
+  .rating-row:hover { background: var(--surface2); }
+</style>

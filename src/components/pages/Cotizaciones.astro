@@ -1,0 +1,146 @@
+<section data-cotizaciones-page>
+  <header class="page-header">
+    <h2>Cotizaciones</h2>
+    <p>Todos los tipos de dólar en Argentina</p>
+  </header>
+
+  <p class="status" data-cotizaciones-status role="status" aria-live="polite">
+    Cargando cotizaciones…
+  </p>
+
+  <div class="table-wrap" data-cotizaciones-table hidden>
+    <table>
+      <caption class="sr-only">Cotizaciones de dólar en Argentina</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tipo</th>
+          <th scope="col">Compra</th>
+          <th scope="col">Venta</th>
+          <th scope="col">Brecha</th>
+        </tr>
+      </thead>
+      <tbody data-cotizaciones-body></tbody>
+    </table>
+  </div>
+
+  <section class="chart-card" aria-labelledby="cotizaciones-chart-title">
+    <h3 id="cotizaciones-chart-title">Tipo de Cambio Oficial (histórico BCRA)</h3>
+    <p class="status" data-chart-status role="status" aria-live="polite">
+      Cargando datos históricos…
+    </p>
+    <div data-cotizaciones-chart hidden></div>
+  </section>
+</section>
+
+<script>
+  import '../../scripts/cotizaciones.ts'
+</script>
+
+<style>
+  .page-header {
+    margin-bottom: 24px;
+  }
+
+  .page-header h2 {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+  }
+
+  .page-header p {
+    margin: 4px 0 0;
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+
+  .status {
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+
+  .status[data-state='error'] {
+    color: var(--red);
+  }
+
+  .table-wrap {
+    margin-bottom: 24px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-md);
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 20px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  th:not(:first-child),
+  td:not(:first-child) {
+    text-align: right;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:hover {
+    background: var(--surface2);
+  }
+
+  td {
+    padding: 12px 20px;
+  }
+
+  td:first-child {
+    color: var(--text-h);
+    font-weight: var(--fw-medium);
+  }
+
+  .chart-card {
+    padding: var(--card-padding);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+  }
+
+  .chart-card h3 {
+    margin: 0 0 16px;
+    color: var(--text-h);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-semibold);
+  }
+
+  [data-cotizaciones-chart] {
+    width: 100%;
+    min-height: 240px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+</style>

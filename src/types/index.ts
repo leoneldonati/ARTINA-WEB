@@ -34,18 +34,19 @@ export interface DolarCotizacion {
 }
 
 export interface IAIBreakdown {
-  estabilidadMonetaria: number
-  inflacion: number
-  riesgoCambiario: number
-  sostenibilidadFiscal: number
-  retornoReal: number
-  riesgoPais: number
+  estabilidadMonetaria: number | null
+  inflacion: number | null
+  riesgoCambiario: number | null
+  sostenibilidadFiscal: number | null
+  retornoReal: number | null
+  riesgoPais: number | null
 }
 
 export interface IAIEntry {
   fecha: string
   score: number
   rating: Rating
+  coverage: number
   breakdown: IAIBreakdown
   drivers: {
     positive: string
@@ -54,11 +55,11 @@ export interface IAIEntry {
 }
 
 export type Rating =
-  | 'Muy Atractivo'
-  | 'Atractivo'
-  | 'Moderado'
-  | 'Poco Atractivo'
-  | 'Alto Riesgo'
+  | 'Muy Alto'
+  | 'Alto'
+  | 'Medio'
+  | 'Bajo'
+  | 'Muy Bajo'
 
 export interface MetricCardData {
   label: string
@@ -70,15 +71,15 @@ export interface MetricCardData {
 }
 
 export interface RawIndicators {
-  m2PrivadoVar: number
-  baseMonetariaVar: number
-  inflacionMensual: number
-  inflacionInteranual: number
-  remExpectativa: number
-  brechaCambiaria: number
-  deudaPBI: number
-  badlarReal: number
-  riesgoPais: number
+  m2PrivadoVar: number | null
+  baseMonetariaVar: number | null
+  inflacionMensual: number | null
+  inflacionInteranual: number | null
+  remExpectativa: number | null
+  brechaCambiaria: number | null
+  deudaPBI: number | null
+  badlarRealExPost: number | null
+  riesgoPais: number | null
 }
 
 export interface RiesgoPaisEntry {
@@ -117,12 +118,12 @@ export interface LetraEntry {
   fechaEmision: string | null
   fechaVencimiento: string | null
   tem: number | null
-  vpv: number | null
+  precio: number | null
 }
 
 export interface FciEntry {
   fondo: string
-  horizonte: string
+  horizonte: string | null
   fecha: string | null
   vcp: number | null
   ccp: number | null

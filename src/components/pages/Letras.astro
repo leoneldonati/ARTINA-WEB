@@ -1,0 +1,152 @@
+<section data-letras-page>
+  <header class="page-header">
+    <h2>Letras del Tesoro</h2>
+    <p>LECAP / BONCAP — Letras Capitalizables y Bonos del Tesoro</p>
+  </header>
+
+  <p class="status" data-letras-status role="status" aria-live="polite">
+    Cargando letras…
+  </p>
+
+  <div class="summary-grid" data-letras-summary hidden>
+    <article class="summary-card">
+      <h3>Letras disponibles</h3>
+      <p class="summary-value" data-letras-count>—</p>
+    </article>
+    <article class="summary-card">
+      <h3>Mejor TEM</h3>
+      <p class="summary-value summary-value--green" data-best-tem>—</p>
+    </article>
+  </div>
+
+  <div class="table-wrap" data-letras-table hidden>
+    <table>
+      <caption class="sr-only">Letras del Tesoro ordenadas por vencimiento próximo</caption>
+      <thead>
+        <tr>
+          <th scope="col">Ticker</th>
+          <th scope="col">TEM</th>
+          <th scope="col">Precio (ARS)</th>
+          <th scope="col">Vencimiento</th>
+          <th scope="col">Días</th>
+          <th scope="col"><span class="sr-only">Proximidad al vencimiento</span></th>
+        </tr>
+      </thead>
+      <tbody data-letras-body></tbody>
+    </table>
+  </div>
+
+  <p class="source-note" data-letras-source hidden>
+    TEM: tasa efectiva mensual informada por el proveedor. Precio (ARS): cotización provista para la letra; no se calcula aquí.
+    La barra indica proximidad al vencimiento (verde = &lt;90 días, amarillo = &lt;180 días).
+  </p>
+</section>
+
+<script>
+  import '../../scripts/letras.ts'
+</script>
+
+<style>
+  .page-header { margin-bottom: 24px; }
+  .page-header h2 {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+  }
+  .page-header p {
+    margin: 4px 0 0;
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+  .status { color: var(--text); font-size: var(--fs-md); }
+  .status[data-state='error'] { color: var(--red); }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .summary-card, .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+  }
+  .summary-card { padding: var(--card-padding); }
+  .summary-card h3 {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .summary-value {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--fs-4xl);
+    font-weight: var(--fw-extrabold);
+  }
+  .summary-value--green { color: var(--green); }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-base);
+  }
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 20px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  th:nth-child(n + 2), td:nth-child(n + 2) { text-align: right; }
+  tbody tr { border-top: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:hover { background: var(--surface2); }
+  td { padding: 10px 20px; white-space: nowrap; }
+  td:first-child {
+    color: var(--text-h);
+    font-family: monospace;
+    font-weight: var(--fw-bold);
+  }
+  .maturity-track {
+    width: 100%;
+    min-width: 120px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--surface2);
+  }
+  .maturity-bar {
+    height: 100%;
+    border-radius: inherit;
+    transition: width 0.3s;
+  }
+  .source-note {
+    margin-top: 12px;
+    color: var(--text);
+    font-size: var(--fs-xs);
+    opacity: 0.7;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+</style>

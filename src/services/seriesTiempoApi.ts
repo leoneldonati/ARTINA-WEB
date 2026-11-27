@@ -1,4 +1,3 @@
-const PROXY = '/api/proxy?url='
 const BASE = 'https://apis.datos.gob.ar/series/api'
 
 export interface SerieTiempoResponse {
@@ -25,7 +24,7 @@ export async function fetchSeries(
   params.set('limit', '1000')
 
   try {
-    const res = await fetch(PROXY + encodeURIComponent(`${BASE}/series?${params}`))
+    const res = await fetch(`${BASE}/series?${params}`)
     if (!res.ok) return null
     return res.json()
   } catch {

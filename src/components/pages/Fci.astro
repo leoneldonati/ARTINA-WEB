@@ -1,0 +1,185 @@
+---
+import type { FciCategoria } from '../../types'
+
+const categories: { key: FciCategoria; label: string }[] = [
+  { key: 'mercadoDinero', label: 'Mercado de Dinero' },
+  { key: 'rentaFija', label: 'Renta Fija' },
+  { key: 'rentaVariable', label: 'Renta Variable' },
+  { key: 'rentaMixta', label: 'Renta Mixta' },
+  { key: 'retornoTotal', label: 'Retorno Total' },
+]
+---
+
+<section data-fci-page data-initial-category={categories[0].key}>
+  <header class="page-header">
+    <h2>Fondos Comunes de Inversión</h2>
+    <p>Rendimiento y patrimonio de FCI por categoría</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Categorías de fondos">
+    {categories.map((category, index) => (
+      <button
+        id={`fci-tab-${category.key}`}
+        type="button"
+        role="tab"
+        aria-selected={index === 0 ? 'true' : 'false'}
+        aria-controls="fci-category-panel"
+        tabindex={index === 0 ? 0 : -1}
+        data-category={category.key}
+        class:list={{ active: index === 0 }}
+      >
+        {category.label}
+      </button>
+    ))}
+  </div>
+
+  <section id="fci-category-panel" role="tabpanel" aria-labelledby={`fci-tab-${categories[0].key}`}>
+    <p class="status" data-fci-status role="status" aria-live="polite">
+      Cargando fondos…
+    </p>
+
+    <div class="summary-grid" data-fci-summary hidden>
+      <article class="summary-card">
+        <h3>Registros con patrimonio informado</h3>
+        <p class="summary-value" data-reported-funds>—</p>
+      </article>
+    </div>
+
+    <div class="table-wrap" data-fci-table hidden>
+      <table>
+        <caption class="sr-only">Fondos comunes de inversión por patrimonio</caption>
+        <thead>
+          <tr>
+            <th scope="col">Fondo</th>
+            <th scope="col">Horizonte</th>
+            <th scope="col">VCP (por 1.000)</th>
+            <th scope="col">Patrimonio</th>
+            <th scope="col">Fecha del dato</th>
+          </tr>
+        </thead>
+        <tbody data-fci-body></tbody>
+      </table>
+    </div>
+
+    <p class="source-note" data-fci-source hidden>
+      El VCP se expresa por cada 1.000 cuotapartes; patrimonio = VCP × CCP / 1.000.
+      Este endpoint no informa moneda: VCP y patrimonio se muestran sin símbolo ni total agregado.
+      La fecha permite identificar registros con distinta antigüedad.
+    </p>
+  </section>
+</section>
+
+<script>
+  import '../../scripts/fci.ts'
+</script>
+
+<style>
+  .page-header { margin-bottom: 24px; }
+  .page-header h2 {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+  }
+  .page-header p {
+    margin: 4px 0 0;
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+  .tabs button {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-base);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tabs button[aria-selected='true'] {
+    border-color: var(--blue);
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--blue);
+  }
+  .status { color: var(--text); font-size: var(--fs-md); }
+  .status[data-state='error'] { color: var(--red); }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .summary-card, .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+  }
+  .summary-card { padding: var(--card-padding); }
+  .summary-card h3 {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .summary-value {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--fs-4xl);
+    font-weight: var(--fw-extrabold);
+  }
+  .summary-value--medium { font-size: var(--fs-2xl); }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--fs-base); }
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 20px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  th:nth-child(2), td:nth-child(2) { text-align: center; }
+  th:nth-child(n + 3), td:nth-child(n + 3) { text-align: right; }
+  tbody tr { border-top: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:hover { background: var(--surface2); }
+  td { padding: 10px 20px; }
+  td:first-child { color: var(--text-h); font-weight: var(--fw-medium); }
+  .horizon {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+  }
+  .source-note {
+    margin-top: 12px;
+    color: var(--text);
+    font-size: var(--fs-xs);
+    opacity: 0.7;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+</style>

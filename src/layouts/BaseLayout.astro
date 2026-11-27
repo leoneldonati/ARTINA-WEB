@@ -1,7 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
-import AlertCount from "../features/alerts/AlertCount.tsx";
 
 interface Props {
   title?: string;
@@ -28,7 +27,7 @@ const links = [
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title} | Artina</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta property="og:title" content="{title} | Artina" />
+  <meta property="og:title" content={`${title} | Artina`} />
   <meta property="og:description" content="Indicadores macroeconómicos de Argentina" />
   <meta property="og:type" content="website" />
   <ClientRouter />
@@ -157,7 +156,7 @@ const links = [
           >
             <span style={{ fontSize: 'var(--fs-lg)' }}>{link.icon}</span>
             {link.label}
-            {link.href === '/alertas' && <AlertCount client:load />}
+            {link.href === '/alertas' && <span class="alert-count" data-alert-count hidden></span>}
           </a>
         ))}
       </nav>
@@ -204,6 +203,9 @@ const links = [
         badge.textContent = `Actualizado: ${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
       }
     });
+  </script>
+  <script>
+    import '../scripts/alerts.ts'
   </script>
 </body>
 </html>

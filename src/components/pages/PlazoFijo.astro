@@ -1,0 +1,233 @@
+<section data-plazo-fijo-page>
+  <header class="page-header">
+    <h2>Plazo Fijo</h2>
+    <p>Tasas nominales anuales (TNA) para depósitos a plazo fijo online de $100.000 a 30 días</p>
+  </header>
+
+  <p class="status" data-plazo-fijo-status role="status" aria-live="polite">
+    Cargando tasas…
+  </p>
+
+  <div class="summary-grid" data-plazo-fijo-summary hidden>
+    <article class="summary-card">
+      <h3>Mejor TNA</h3>
+      <p class="summary-value summary-value--green" data-best-tna>—</p>
+    </article>
+    <article class="summary-card">
+      <h3>Bancos reportados</h3>
+      <p class="summary-value" data-bank-count>—</p>
+    </article>
+  </div>
+
+  <div class="table-wrap" data-plazo-fijo-table hidden>
+    <table>
+      <caption class="sr-only">Tasas de plazo fijo informadas por entidad</caption>
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Entidad</th>
+          <th scope="col">TNA Clientes</th>
+          <th scope="col">TEA Clientes</th>
+          <th scope="col">TNA No Clientes</th>
+        </tr>
+      </thead>
+      <tbody data-plazo-fijo-body></tbody>
+    </table>
+  </div>
+
+  <p class="source-note" data-plazo-fijo-source hidden>
+    Fuente: BCRA — Tasas reportadas por los bancos en cumplimiento del Régimen Informativo de Transparencia.
+    TEA equivalente calculada para 30 días con base anual 365:
+    (1 + TNA × 30/365)<sup>365/30</sup> − 1.
+  </p>
+</section>
+
+<script>
+  import '../../scripts/plazoFijo.ts'
+</script>
+
+<style>
+  .page-header {
+    margin-bottom: 24px;
+  }
+
+  .page-header h2 {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+  }
+
+  .page-header p {
+    margin: 4px 0 0;
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+
+  .status {
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+
+  .status[data-state='error'] {
+    color: var(--red);
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .summary-card,
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+  }
+
+  .summary-card {
+    padding: var(--card-padding);
+  }
+
+  .summary-card h3 {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .summary-value {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--fs-4xl);
+    font-weight: var(--fw-extrabold);
+  }
+
+  .summary-value--green {
+    color: var(--green);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-base);
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 20px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  th:nth-child(n + 3),
+  td:nth-child(n + 3) {
+    text-align: right;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:hover,
+  tbody tr[data-top='true'] {
+    background: rgba(34, 197, 94, 0.05);
+  }
+
+  td {
+    padding: 10px 20px;
+    white-space: nowrap;
+  }
+
+  td:first-child {
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+  }
+
+  td:nth-child(2) {
+    color: var(--text-h);
+    font-weight: var(--fw-medium);
+  }
+
+  :global(.entity) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  :global(.entity-logo-frame) {
+    position: relative;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  }
+
+  :global(.entity-logo-fallback) {
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  :global(.entity-logo) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 4px;
+    object-fit: contain;
+  }
+
+  :global(.top-badge) {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(34, 197, 94, 0.15);
+    color: var(--green);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+  }
+
+  .source-note {
+    margin-top: 12px;
+    color: var(--text);
+    font-size: var(--fs-xs);
+    opacity: 0.7;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+</style>

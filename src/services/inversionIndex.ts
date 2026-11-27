@@ -7,103 +7,156 @@ const BOUNDS = {
   inflacionInteranual: { best: 10, worst: 300 },
   remExpectativa: { best: 10, worst: 250 },
   brechaCambiaria: { best: 0, worst: 250 },
-  deudaPBI: { best: 20, worst: 180 },
   badlarReal: { best: 15, worst: -50 },
   riesgoPais: { best: 300, worst: 2500 },
 } as const
+
+const DIMENSION_WEIGHTS: Record<keyof IAIBreakdown, number> = {
+  estabilidadMonetaria: 0.20,
+  inflacion: 0.25,
+  riesgoCambiario: 0.10,
+  sostenibilidadFiscal: 0.10,
+  retornoReal: 0.10,
+  riesgoPais: 0.25,
+}
+
+const SCORED_DIMENSIONS: (keyof IAIBreakdown)[] = [
+  'estabilidadMonetaria',
+  'inflacion',
+  'riesgoCambiario',
+  'retornoReal',
+  'riesgoPais',
+]
+
+const MINIMUM_DIMENSIONS = 4
 
 function clamp(v: number, min: number, max: number): number {
   return Math.min(Math.max(v, min), max)
 }
 
-function scoreLower(v: number, best: number, worst: number): number {
+function scoreLower(v: number | null, best: number, worst: number): number | null {
+  if (v === null || !Number.isFinite(v)) return null
   return clamp((100 * (worst - v)) / (worst - best), 0, 100)
 }
 
-function scoreHigher(v: number, best: number, worst: number): number {
+function scoreHigher(v: number | null, best: number, worst: number): number | null {
+  if (v === null || !Number.isFinite(v)) return null
   return clamp((100 * (v - worst)) / (best - worst), 0, 100)
 }
 
+function roundScore(value: number | null): number | null {
+  return value === null ? null : Math.round(value)
+}
+
+/**
+ * Fisher real rate, with both inputs expressed as effective annual percentages.
+ * The result is ex post when inflation is observed and ex ante only when the
+ * inflation input is a forecast over the matching horizon.
+ */
+export function computeAnnualRealRate(
+  effectiveAnnualPercent: number | null,
+  inflationAnnualPercent: number | null,
+): number | null {
+  if (
+    effectiveAnnualPercent === null ||
+    inflationAnnualPercent === null ||
+    !Number.isFinite(effectiveAnnualPercent) ||
+    !Number.isFinite(inflationAnnualPercent) ||
+    effectiveAnnualPercent <= -100 ||
+    inflationAnnualPercent <= -100
+  ) {
+    return null
+  }
+
+  return ((1 + effectiveAnnualPercent / 100) / (1 + inflationAnnualPercent / 100) - 1) * 100
+}
+
 function getRating(score: number): Rating {
-  if (score >= 80) return 'Muy Atractivo'
-  if (score >= 60) return 'Atractivo'
-  if (score >= 40) return 'Moderado'
-  if (score >= 20) return 'Poco Atractivo'
-  return 'Alto Riesgo'
+  if (score >= 80) return 'Muy Alto'
+  if (score >= 60) return 'Alto'
+  if (score >= 40) return 'Medio'
+  if (score >= 20) return 'Bajo'
+  return 'Muy Bajo'
 }
 
 export function computeIAI(raw: RawIndicators): {
-  score: number
+  score: number | null
+  coverage: number
   breakdown: IAIBreakdown
   drivers: { positive: string; negative: string }
 } {
   const emM2 = scoreLower(raw.m2PrivadoVar, BOUNDS.m2Privado.best, BOUNDS.m2Privado.worst)
   const emBase = scoreLower(raw.baseMonetariaVar, BOUNDS.baseMonetaria.best, BOUNDS.baseMonetaria.worst)
-  const estabilidadMonetaria = Math.round((emM2 + emBase) / 2)
+  const monetaryScores = [emM2, emBase].filter((value): value is number => value !== null)
 
   const infM = scoreLower(raw.inflacionMensual, BOUNDS.inflacionMensual.best, BOUNDS.inflacionMensual.worst)
   const infI = scoreLower(raw.inflacionInteranual, BOUNDS.inflacionInteranual.best, BOUNDS.inflacionInteranual.worst)
   const infR = scoreLower(raw.remExpectativa, BOUNDS.remExpectativa.best, BOUNDS.remExpectativa.worst)
-  const inflacion = Math.round(infM * 0.2 + infI * 0.4 + infR * 0.4)
+  const inflationParts = [
+    { score: infM, weight: 0.2 },
+    { score: infI, weight: 0.4 },
+    { score: infR, weight: 0.4 },
+  ].filter((part): part is { score: number; weight: number } => part.score !== null)
 
-  const riesgoCambiario = Math.round(
-    scoreLower(raw.brechaCambiaria, BOUNDS.brechaCambiaria.best, BOUNDS.brechaCambiaria.worst)
-  )
-
-  const sostenibilidadFiscal = Math.round(
-    scoreLower(raw.deudaPBI, BOUNDS.deudaPBI.best, BOUNDS.deudaPBI.worst)
-  )
-
-  const retornoReal = Math.round(
-    scoreHigher(raw.badlarReal, BOUNDS.badlarReal.best, BOUNDS.badlarReal.worst)
-  )
-
-  const riesgoPais = Math.round(
-    scoreLower(raw.riesgoPais, BOUNDS.riesgoPais.best, BOUNDS.riesgoPais.worst)
-  )
-
-  const score = Math.round(
-    estabilidadMonetaria * 0.20 +
-    inflacion * 0.25 +
-    riesgoCambiario * 0.10 +
-    sostenibilidadFiscal * 0.10 +
-    retornoReal * 0.10 +
-    riesgoPais * 0.25
-  )
-
-  const breakdownNames: Array<[keyof IAIBreakdown, string]> = [
-    ['estabilidadMonetaria', 'Estabilidad Monetaria'],
-    ['inflacion', 'Inflación'],
-    ['riesgoCambiario', 'Riesgo Cambiario'],
-    ['sostenibilidadFiscal', 'Sostenibilidad Fiscal'],
-    ['retornoReal', 'Retorno Real'],
-    ['riesgoPais', 'Riesgo País'],
-  ]
-
-  const values: IAIBreakdown = {
-    estabilidadMonetaria,
-    inflacion,
-    riesgoCambiario,
-    sostenibilidadFiscal,
-    retornoReal,
-    riesgoPais,
+  const breakdown: IAIBreakdown = {
+    estabilidadMonetaria: monetaryScores.length
+      ? Math.round(monetaryScores.reduce((sum, value) => sum + value, 0) / monetaryScores.length)
+      : null,
+    inflacion: inflationParts.length
+      ? Math.round(
+          inflationParts.reduce((sum, part) => sum + part.score * part.weight, 0) /
+          inflationParts.reduce((sum, part) => sum + part.weight, 0),
+        )
+      : null,
+    riesgoCambiario: roundScore(
+      scoreLower(
+        raw.brechaCambiaria,
+        BOUNDS.brechaCambiaria.best,
+        BOUNDS.brechaCambiaria.worst,
+      ),
+    ),
+    // Debt-to-GDP is not currently sourced, so it remains unavailable.
+    sostenibilidadFiscal: null,
+    retornoReal: roundScore(
+      scoreHigher(raw.badlarRealExPost, BOUNDS.badlarReal.best, BOUNDS.badlarReal.worst),
+    ),
+    riesgoPais: roundScore(scoreLower(raw.riesgoPais, BOUNDS.riesgoPais.best, BOUNDS.riesgoPais.worst)),
   }
 
-  const sorted = [...breakdownNames].sort(
-    (a, b) => values[a[0]] - values[b[0]]
+  const available = SCORED_DIMENSIONS.filter((key) => breakdown[key] !== null)
+  const coverage = available.length
+  const weightTotal = available.reduce((sum, key) => sum + DIMENSION_WEIGHTS[key], 0)
+  const weightedScore = available.reduce(
+    (sum, key) => sum + (breakdown[key] ?? 0) * DIMENSION_WEIGHTS[key],
+    0,
   )
+  const score = coverage >= MINIMUM_DIMENSIONS && weightTotal > 0
+    ? Math.round(weightedScore / weightTotal)
+    : null
 
-  const bestKey = sorted[sorted.length - 1]?.[0]
-  const bestLabel = breakdownNames.find(([k]) => k === bestKey)?.[1] ?? ''
-  const worstKey = sorted[0]?.[0]
-  const worstLabel = sorted[0]?.[1] ?? ''
-
-  const drivers = {
-    positive: `${bestLabel} (${values[bestKey]} pts)`,
-    negative: `${worstLabel} (${values[worstKey]} pts)`,
+  const labels: Record<keyof IAIBreakdown, string> = {
+    estabilidadMonetaria: 'Estabilidad Monetaria',
+    inflacion: 'Inflación',
+    riesgoCambiario: 'Riesgo Cambiario',
+    sostenibilidadFiscal: 'Sostenibilidad Fiscal',
+    retornoReal: 'Retorno Real (ex post)',
+    riesgoPais: 'Riesgo País',
   }
+  const sorted = available
+    .map((key) => ({ key, score: breakdown[key] as number }))
+    .sort((a, b) => a.score - b.score)
+  const best = sorted[sorted.length - 1]
+  const worst = sorted[0]
 
-  return { score, breakdown: values, drivers }
+  return {
+    score,
+    coverage,
+    breakdown,
+    drivers: {
+      positive: best ? `${labels[best.key]} (${best.score} pts)` : '',
+      negative: worst ? `${labels[worst.key]} (${worst.score} pts)` : '',
+    },
+  }
 }
 
 export function computeIAIFromRaw(
@@ -111,16 +164,25 @@ export function computeIAIFromRaw(
 ): IAIEntry[] {
   return Object.entries(rawByMonth)
     .map(([fecha, raw]) => {
-      const { score, breakdown, drivers } = computeIAI(raw)
+      const { score, coverage, breakdown, drivers } = computeIAI(raw)
+      if (score === null) return null
       return {
         fecha,
         score,
         rating: getRating(score),
+        coverage,
         breakdown,
         drivers,
       }
     })
+    .filter((entry): entry is IAIEntry => entry !== null)
     .sort((a, b) => a.fecha.localeCompare(b.fecha))
+}
+
+export function sameIAIDimensions(a: IAIBreakdown, b: IAIBreakdown): boolean {
+  return (Object.keys(a) as (keyof IAIBreakdown)[]).every(
+    (key) => (a[key] === null) === (b[key] === null),
+  )
 }
 
 export { getRating }

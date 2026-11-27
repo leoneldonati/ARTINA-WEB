@@ -1,0 +1,95 @@
+<section class="alerts-page" data-alerts-page>
+  <header class="alerts-header">
+    <div>
+      <h2>Alertas</h2>
+      <p>Alertas estratégicas basadas en indicadores macroeconómicos</p>
+    </div>
+    <span class="active-count" data-alerts-count hidden></span>
+  </header>
+
+  <p class="alerts-status" data-alerts-status role="status" aria-live="polite">
+    Evaluando indicadores…
+  </p>
+
+  <section class="alerts-section" data-active-section hidden>
+    <h3 data-active-heading></h3>
+    <div class="alerts-list" data-active-list></div>
+  </section>
+
+  <section class="alerts-section" data-dismissed-section hidden>
+    <h3 data-dismissed-heading>Historial</h3>
+    <div class="alerts-list alerts-list--dismissed" data-dismissed-list></div>
+  </section>
+
+  <div class="alerts-empty" data-alerts-empty hidden>
+    <span aria-hidden="true">✅</span>
+    <h3>Sin alertas activas</h3>
+    <p>Todos los indicadores se encuentran en zona neutral. Las alertas aparecerán automáticamente cuando se superen los umbrales definidos.</p>
+  </div>
+</section>
+
+<style>
+  .alerts-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .alerts-header h2 {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+  }
+  .alerts-header p {
+    margin: 4px 0 0;
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+  .active-count {
+    padding: 2px 10px;
+    border-radius: 10px;
+    background: var(--blue);
+    color: white;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    white-space: nowrap;
+  }
+  .alerts-status {
+    margin: 0 0 24px;
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+  .alerts-status[data-state='error'] { color: var(--amber); }
+  .alerts-section { margin-bottom: 32px; }
+  .alerts-section h3 {
+    margin: 0 0 12px;
+    color: var(--text);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .alerts-list { display: flex; flex-direction: column; gap: 8px; }
+  .alerts-list--dismissed { opacity: 0.65; }
+  .alerts-empty {
+    display: flex;
+    min-height: 300px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .alerts-empty > span { margin-bottom: 16px; font-size: 56px; }
+  .alerts-empty h3 {
+    margin: 0 0 4px;
+    color: var(--text-h);
+    font-size: var(--fs-lg);
+  }
+  .alerts-empty p {
+    max-width: 400px;
+    margin: 0;
+    color: var(--text);
+    font-size: var(--fs-sm);
+  }
+</style>

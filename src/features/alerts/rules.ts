@@ -21,19 +21,19 @@ export const RULES: AlertRule[] = [
     },
   },
 
-  // 2. IAI Muy Atractivo — invertir en Argentina
+  // 2. IAI alto: lectura de un indicador propio, no una recomendación
   {
     id: 'iai-alto',
-    title: 'IAI Muy Atractivo',
-    description: 'Índice de Atractivo de Inversión en zona óptima',
-    severity: 'positive',
+    title: 'IAI propio en rango alto',
+    description: 'Indicador orientativo; no es recomendación de inversión',
+    severity: 'info',
     icon: '📈',
     link: '/',
     evaluate: (d) => {
       if (d.inversion.score === null) return null
       if (d.inversion.score >= 70) {
         return {
-          message: `IAI en ${d.inversion.score} pts — excelente momento para invertir en Argentina`,
+          message: `IAI propio en ${d.inversion.score} pts. Lectura orientativa, no una recomendación de inversión.`,
           value: `${d.inversion.score} pts`,
         }
       }
@@ -41,11 +41,11 @@ export const RULES: AlertRule[] = [
     },
   },
 
-  // 3. Tendencia IAI positiva — mejora sostenida
+  // 3. Tendencia del indicador propio
   {
     id: 'iai-trend-up',
-    title: 'IAI en tendencia alcista',
-    description: 'Mejora sostenida del atractivo de inversión',
+    title: 'IAI propio en alza',
+    description: 'Variación reciente del indicador orientativo',
     severity: 'info',
     icon: '📊',
     link: '/',
@@ -53,7 +53,7 @@ export const RULES: AlertRule[] = [
       if (d.inversion.score === null || d.inversion.trend === null) return null
       if (d.inversion.trend > 10) {
         return {
-          message: `IAI subió ${d.inversion.trend.toFixed(1)} pts en 6 meses — tendencia positiva`,
+          message: `IAI subió ${d.inversion.trend.toFixed(1)} pts en seis meses; variación orientativa.`,
           value: `+${d.inversion.trend.toFixed(1)} pts`,
         }
       }
@@ -121,49 +121,27 @@ export const RULES: AlertRule[] = [
     },
   },
 
-  // 7. UVA supera al Plazo Fijo
-  {
-    id: 'uva-supera-pf',
-    title: 'UVA rinde más que el PF',
-    description: 'Mejor rendimiento que el plazo fijo',
-    severity: 'positive',
-    icon: '🏠',
-    link: '/',
-    evaluate: (d) => {
-      if (d.uva.change30d === null || d.plazoFijo.topTna === 0) return null
-      const pfMensual = d.plazoFijo.topTna / 12
-      if (d.uva.change30d > pfMensual && d.uva.change30d > 0) {
-        return {
-          message: `UVA: ${d.uva.change30d.toFixed(1)}% vs PF ${pfMensual.toFixed(1)}%/mes — UVA gana`,
-          value: `${d.uva.change30d.toFixed(1)}%`,
-        }
-      }
-      return null
-    },
-  },
-
-  // 8. BADLAR real positivo — PF rinde sobre inflación
+  // 7. BADLAR efectiva anual supera al IPC interanual observado (ex post)
   {
     id: 'badlar-real-positivo',
-    title: 'BADLAR real positivo',
-    description: 'Plazo fijo rinde por encima de la inflación',
+    title: 'BADLAR real ex post positiva',
+    description: 'BADLAR efectiva anual supera al IPC interanual observado',
     severity: 'positive',
     icon: '💰',
     link: '/plazofijo',
     evaluate: (d) => {
-      if (d.badlar === null || d.inflacion.mensual === null) return null
-      const badlarReal = d.badlar / 12 - d.inflacion.mensual
-      if (badlarReal > 0) {
+      if (d.badlarRealExPost === null) return null
+      if (d.badlarRealExPost > 0) {
         return {
-          message: `BADLAR real: +${badlarReal.toFixed(1)}% mensual — PF rinde sobre inflación`,
-          value: `+${badlarReal.toFixed(1)}%`,
+          message: `BADLAR real ex post: +${d.badlarRealExPost.toFixed(1)}% — tasa efectiva anual superior al IPC interanual observado`,
+          value: `+${d.badlarRealExPost.toFixed(1)}%`,
         }
       }
       return null
     },
   },
 
-  // 9. Riesgo país en baja — mejora percepción
+  // 8. Riesgo país en baja — mejora percepción
   {
     id: 'riesgo-pais-baja',
     title: 'Riesgo País en baja',

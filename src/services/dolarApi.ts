@@ -1,10 +1,13 @@
 import type { DolarCotizacion } from '../types'
 
-const PROXY = '/api/proxy?url='
+const ENDPOINT = 'https://dolarapi.com/v1/dolares'
 
 export async function fetchDolares(): Promise<DolarCotizacion[]> {
-  const res = await fetch(PROXY + encodeURIComponent('https://dolarapi.com/v1/dolares'))
-  return res.json()
+  const res = await fetch(ENDPOINT)
+  if (!res.ok) throw new Error(`DolarAPI respondió HTTP ${res.status}`)
+  const data: unknown = await res.json()
+  if (!Array.isArray(data)) throw new Error('Respuesta inválida de DolarAPI')
+  return data as DolarCotizacion[]
 }
 
 export function computeBrecha(

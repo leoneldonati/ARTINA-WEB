@@ -30,15 +30,7 @@ export interface AlertDataContext {
     mensual: number | null
     interanual: number | null
   }
-  badlar: number | null
-  uva: {
-    current: number | null
-    change30d: number | null
-    change12m: number | null
-  }
-  plazoFijo: {
-    topTna: number
-  }
+  badlarRealExPost: number | null
 }
 
 export interface AlertEvaluation {

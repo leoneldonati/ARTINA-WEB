@@ -1,40 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import HomeMetrics from "../components/pages/Home.tsx";
-import RiesgoPaisCard from "../components/RiesgoPaisCard.tsx";
-import InversionCard from "../components/InversionCard.tsx";
-import UvaCard from "../components/UvaCard.tsx";
-import CreditRatingCards from "../components/CreditRatingCards.astro";
+import HomeDashboard from "../components/pages/Home.astro";
 ---
 
 <BaseLayout title="Dashboard">
-  <div>
-    <style>
-      :root { --grid-2: 1fr 1fr; }
-      @media (max-width: 767px) { :root { --grid-2: 1fr; } }
-    </style>
-    <div style={{ marginBottom: 24 }}>
-      <InversionCard client:load />
-    </div>
-
-    <HomeMetrics client:load />
-
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: 'var(--grid-2, 1fr 1fr)',
-      gap: 16,
-      margin: '24px 0',
-    }}>
-      <RiesgoPaisCard client:load />
-      <CreditRatingCards />
-    </div>
-
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: 'var(--grid-2, 1fr 1fr)',
-      gap: 16,
-    }}>
-      <UvaCard client:visible />
-    </div>
-  </div>
+  <HomeDashboard />
 </BaseLayout>

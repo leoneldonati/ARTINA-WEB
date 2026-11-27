@@ -1,0 +1,80 @@
+<section data-historial-page>
+  <header class="page-header">
+    <h2>Historial</h2>
+    <p>Evolución histórica de variables seleccionadas</p>
+  </header>
+
+  <div class="selectors" role="group" aria-label="Seleccionar indicador histórico">
+    <button type="button" aria-pressed="true" data-keyword="M2 privado" data-label="M2 Privado (Var. Interanual)" data-color="#a855f7">M2 Privado (Var. Interanual)</button>
+    <button type="button" aria-pressed="false" data-keyword="Base monetaria" data-variable-id={15} data-label="Base Monetaria (millones ARS)" data-color="#3b82f6">Base Monetaria (millones ARS)</button>
+    <button type="button" aria-pressed="false" data-keyword="Inflación mensual" data-label="Inflación Mensual" data-color="#ef4444">Inflación Mensual</button>
+    <button type="button" aria-pressed="false" data-keyword="Inflación interanual" data-label="Inflación Interanual" data-color="#f97316">Inflación Interanual</button>
+    <button type="button" aria-pressed="false" data-keyword="mediana" data-label="REM Inflación Esperada" data-color="#f59e0b">REM Inflación Esperada</button>
+    <button type="button" aria-pressed="false" data-keyword="BADLAR" data-variable-id={35} data-label="BADLAR (tasa efectiva anual)" data-color="#22c55e">BADLAR (tasa efectiva anual)</button>
+    <button type="button" aria-pressed="false" data-keyword="Tipo de Cambio Minorista" data-label="Tipo de Cambio Minorista" data-color="#06b6d4">Tipo de Cambio Minorista</button>
+    <button type="button" aria-pressed="false" data-keyword="Reservas Internacionales" data-label="Reservas Internacionales BCRA" data-color="#8b5cf6">Reservas Internacionales BCRA</button>
+  </div>
+
+  <section class="chart-card" aria-labelledby="historial-selected-label">
+    <h3 id="historial-selected-label" data-selected-label>M2 Privado (Var. Interanual)</h3>
+    <p class="status" data-historial-status role="status" aria-live="polite">Cargando datos…</p>
+    <div class="chart" data-historial-chart hidden></div>
+  </section>
+</section>
+
+<script>
+  import '../../scripts/historial.ts'
+</script>
+
+<style>
+  .page-header { margin-bottom: 24px; }
+  .page-header h2 {
+    margin: 0;
+    color: var(--text-h);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+  }
+  .page-header p {
+    margin: 4px 0 0;
+    color: var(--text);
+    font-size: var(--fs-md);
+  }
+  .selectors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+  .selectors button {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-base);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .selectors button[aria-pressed='true'] {
+    border-color: var(--selected-color);
+    background: color-mix(in srgb, var(--selected-color) 13%, transparent);
+    color: var(--selected-color);
+  }
+  .chart-card {
+    padding: var(--card-padding);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+  }
+  .chart-card h3 {
+    margin: 0 0 16px;
+    color: var(--text-h);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-semibold);
+  }
+  .status { color: var(--text); font-size: var(--fs-md); }
+  .status[data-state='error'] { color: var(--red); }
+  .chart { width: 100%; min-height: 320px; }
+</style>
