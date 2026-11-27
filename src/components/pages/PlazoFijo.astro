@@ -19,7 +19,7 @@
     </article>
   </div>
 
-  <div class="table-wrap" data-plazo-fijo-table hidden>
+  <div class="table-wrap" data-plazo-fijo-table role="region" aria-label="Tabla de tasas de plazo fijo" tabindex="0" hidden>
     <table>
       <caption class="sr-only">Tasas de plazo fijo informadas por entidad</caption>
       <thead>
@@ -47,23 +47,6 @@
 </script>
 
 <style>
-  .page-header {
-    margin-bottom: 24px;
-  }
-
-  .page-header h2 {
-    margin: 0;
-    color: var(--text-h);
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
-  }
-
-  .page-header p {
-    margin: 4px 0 0;
-    color: var(--text);
-    font-size: var(--fs-md);
-  }
-
   .status {
     color: var(--text);
     font-size: var(--fs-md);
@@ -75,15 +58,15 @@
 
   .summary-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-4);
+    margin-block-end: var(--space-6);
   }
 
   .summary-card,
   .table-wrap {
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--card-shadow);
   }
@@ -93,7 +76,7 @@
   }
 
   .summary-card h3 {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1);
     color: var(--text);
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
@@ -104,7 +87,7 @@
   .summary-value {
     margin: 0;
     color: var(--text-h);
-    font-size: var(--fs-4xl);
+    font-size: clamp(var(--fs-3xl), 3vw, var(--fs-4xl));
     font-weight: var(--fw-extrabold);
   }
 
@@ -114,11 +97,11 @@
 
   .table-wrap {
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
   }
 
   table {
     width: 100%;
+    min-width: 48rem;
     border-collapse: collapse;
     font-size: var(--fs-base);
   }
@@ -127,7 +110,7 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: 12px 20px;
+    padding: var(--space-3) var(--space-5);
     background: var(--surface);
     color: var(--text);
     font-size: var(--fs-xs);
@@ -150,11 +133,11 @@
 
   tbody tr:hover,
   tbody tr[data-top='true'] {
-    background: rgba(34, 197, 94, 0.05);
+    background: color-mix(in srgb, var(--green) 5%, white);
   }
 
   td {
-    padding: 10px 20px;
+    padding: var(--space-3) var(--space-5);
     white-space: nowrap;
   }
 
@@ -183,15 +166,15 @@
     flex: 0 0 40px;
     place-items: center;
     overflow: hidden;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border);
     border-radius: 50%;
     background: #fff;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 1px 3px rgb(20 36 58 / 12%);
   }
 
   :global(.entity-logo-fallback) {
     color: #334155;
-    font-size: 11px;
+    font-size: var(--fs-xs);
     font-weight: 700;
   }
 
@@ -206,28 +189,17 @@
   }
 
   :global(.top-badge) {
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: rgba(34, 197, 94, 0.15);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--green-dim);
     color: var(--green);
     font-size: var(--fs-xs);
     font-weight: var(--fw-bold);
   }
 
   .source-note {
-    margin-top: 12px;
+    margin-block-start: var(--space-3);
     color: var(--text);
     font-size: var(--fs-xs);
-    opacity: 0.7;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    clip-path: inset(50%);
   }
 </style>

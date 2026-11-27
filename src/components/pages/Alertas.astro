@@ -32,45 +32,34 @@
   .alerts-header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 4px;
-  }
-  .alerts-header h2 {
-    margin: 0;
-    color: var(--text-h);
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
-  }
-  .alerts-header p {
-    margin: 4px 0 0;
-    color: var(--text);
-    font-size: var(--fs-md);
+    gap: var(--space-3);
+    margin-block-end: var(--space-2);
   }
   .active-count {
-    padding: 2px 10px;
-    border-radius: 10px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
     background: var(--blue);
-    color: white;
+    color: #fff;
     font-size: var(--fs-xs);
     font-weight: var(--fw-bold);
     white-space: nowrap;
   }
   .alerts-status {
-    margin: 0 0 24px;
+    margin: 0 0 var(--space-6);
     color: var(--text);
     font-size: var(--fs-md);
   }
   .alerts-status[data-state='error'] { color: var(--amber); }
-  .alerts-section { margin-bottom: 32px; }
+  .alerts-section { margin-block-end: var(--space-8); }
   .alerts-section h3 {
-    margin: 0 0 12px;
-    color: var(--text);
+    margin: 0 0 var(--space-3);
+    color: var(--text-h);
     font-size: var(--fs-md);
     font-weight: var(--fw-semibold);
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
-  .alerts-list { display: flex; flex-direction: column; gap: 8px; }
+  .alerts-list { display: flex; flex-direction: column; gap: var(--space-3); }
   .alerts-list--dismissed { opacity: 0.65; }
   .alerts-empty {
     display: flex;
@@ -80,14 +69,14 @@
     justify-content: center;
     text-align: center;
   }
-  .alerts-empty > span { margin-bottom: 16px; font-size: 56px; }
+  .alerts-empty > span { margin-block-end: var(--space-4); font-size: 3rem; }
   .alerts-empty h3 {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1);
     color: var(--text-h);
     font-size: var(--fs-lg);
   }
   .alerts-empty p {
-    max-width: 400px;
+    max-inline-size: 28rem;
     margin: 0;
     color: var(--text);
     font-size: var(--fs-sm);

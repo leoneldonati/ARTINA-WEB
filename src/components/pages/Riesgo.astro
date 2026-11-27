@@ -46,7 +46,7 @@ import { CREDIT_RATINGS, RATING_HISTORY } from '../../data/creditRatings'
 
     <section class="card ratings-card" aria-labelledby="ratings-title">
       <h3 id="ratings-title">Calificaciones Crediticias</h3>
-      <div class="table-wrap">
+      <div class="table-wrap" role="region" aria-label="Tabla de calificaciones crediticias" tabindex="0">
         <table>
           <caption class="sr-only">Calificaciones de deuda de agencias internacionales</caption>
           <thead>
@@ -117,89 +117,77 @@ import { CREDIT_RATINGS, RATING_HISTORY } from '../../data/creditRatings'
 </script>
 
 <style>
-  .page-header { margin-bottom: 24px; }
-  .page-header h2 {
-    margin: 0;
-    color: var(--text-h);
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
-  }
-  .page-header p {
-    margin: 4px 0 0;
-    color: var(--text);
-    font-size: var(--fs-md);
-  }
   .top-grid {
     display: grid;
-    grid-template-columns: var(--grid-2, 1fr 1fr);
-    gap: 16px;
-    margin-bottom: 24px;
+    grid-template-columns: var(--grid-2);
+    gap: var(--space-4);
+    margin-block-end: var(--space-6);
   }
   .card {
     min-width: 0;
     padding: var(--card-padding);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--card-shadow);
   }
   .card h3 {
-    margin: 0 0 12px;
-    color: var(--text);
-    font-size: var(--fs-sm);
+    margin: 0 0 var(--space-4);
+    color: var(--text-h);
+    font-size: var(--fs-lg);
     font-weight: var(--fw-semibold);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: -0.01em;
   }
   .status { color: var(--text); font-size: var(--fs-md); }
   .status[data-state='error'] { color: var(--red); }
-  .risk-value-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+  .risk-value-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); }
   .risk-value {
     color: var(--text-h);
-    font-size: var(--fs-5xl);
+    font-size: clamp(var(--fs-4xl), 4vw, var(--fs-5xl));
     font-weight: var(--fw-extrabold);
+    letter-spacing: -0.05em;
     line-height: 1;
   }
   .risk-unit { color: var(--text); font-size: var(--fs-lg); }
   .risk-badge, .rating-badge {
-    padding: 2px 10px;
+    padding: var(--space-1) var(--space-3);
     border: 1px solid color-mix(in srgb, var(--risk-color, var(--text)) 27%, transparent);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--risk-color, var(--text)) 13%, transparent);
     color: var(--risk-color, var(--text));
     font-weight: var(--fw-bold);
   }
   .risk-badge { font-size: var(--fs-base); }
-  .updated-at { margin: 4px 0 12px; color: var(--text); font-size: var(--fs-sm); }
+  .updated-at { margin: var(--space-1) 0 var(--space-3); color: var(--text); font-size: var(--fs-sm); }
   .stats-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 24px;
-    margin-bottom: 16px;
+    gap: var(--space-6);
+    margin-block-end: var(--space-4);
     font-size: var(--fs-sm);
   }
-  .stats-row p { margin: 0 0 2px; color: var(--text); }
+  .stats-row p { margin: 0 0 var(--space-1); color: var(--text); }
   .stats-row strong { color: var(--text-h); font-size: var(--fs-lg); }
   .stats-row [data-risk-trend][data-direction='down'] { color: var(--green); }
   .stats-row [data-risk-trend][data-direction='up'] { color: var(--red); }
   .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 12px;
-    padding: 8px 12px;
-    border-radius: 8px;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
     background: var(--surface2);
     color: var(--text);
     font-size: var(--fs-xs);
   }
   .legend-low { color: var(--green); }
   .legend-moderate { color: var(--amber); }
-  .legend-high { color: #f97316; }
+  .legend-high { color: #9a4d00; }
   .legend-critical { color: var(--red); }
   .ratings-card .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: var(--fs-base); }
+  table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: var(--fs-base); }
   th {
-    padding: 8px;
+    padding: var(--space-2);
     border-bottom: 1px solid var(--border);
     color: var(--text);
     font-size: var(--fs-xs);
@@ -209,7 +197,7 @@ import { CREDIT_RATINGS, RATING_HISTORY } from '../../data/creditRatings'
   }
   th:first-child, td:first-child { padding-left: 0; text-align: left; }
   th:last-child, td:last-child { padding-right: 0; text-align: right; }
-  td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+  td { padding: var(--space-3) var(--space-2); border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
   tr:last-child td { border-bottom: 0; }
   td:first-child { color: var(--text-h); font-weight: var(--fw-semibold); }
   td:nth-child(3), td:nth-child(4) { color: var(--text); font-size: var(--fs-sm); }
@@ -219,12 +207,12 @@ import { CREDIT_RATINGS, RATING_HISTORY } from '../../data/creditRatings'
     background: color-mix(in srgb, var(--rating-color) 13%, transparent);
     color: var(--rating-color);
   }
-  .chart-card, .history-card { margin-bottom: 24px; }
+  .chart-card, .history-card { margin-block-end: var(--space-6); }
   .chart { width: 100%; min-height: 300px; }
   .rating-history {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -234,26 +222,17 @@ import { CREDIT_RATINGS, RATING_HISTORY } from '../../data/creditRatings'
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    padding: 10px 16px;
-    border-radius: 8px;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
     background: var(--surface2);
     font-size: var(--fs-base);
   }
   .rating-change > strong:first-child { min-width: 50px; color: var(--text-h); }
-  .direction-badge { padding: 2px 8px; border-radius: 4px; font-size: var(--fs-sm); font-weight: var(--fw-bold); }
-  .upgrade .direction-badge { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-  .downgrade .direction-badge { background: rgba(239, 68, 68, 0.15); color: var(--red); }
-  .from-rating { color: var(--text); text-decoration: line-through; opacity: 0.6; }
+  .direction-badge { padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+  .upgrade .direction-badge { background: var(--green-dim); color: var(--green); }
+  .downgrade .direction-badge { background: var(--red-dim); color: var(--red); }
+  .from-rating { color: var(--text); text-decoration: line-through; }
   .to-rating { color: var(--green); }
   .downgrade .to-rating { color: var(--red); }
-  .rating-change time { margin-left: auto; color: var(--text); opacity: 0.7; }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    clip-path: inset(50%);
-  }
+  .rating-change time { margin-inline-start: auto; color: var(--text); }
 </style>

@@ -8,7 +8,7 @@
     Cargando cotizaciones…
   </p>
 
-  <div class="table-wrap" data-cotizaciones-table hidden>
+  <div class="table-wrap" data-cotizaciones-table role="region" aria-label="Tabla de cotizaciones" tabindex="0" hidden>
     <table>
       <caption class="sr-only">Cotizaciones de dólar en Argentina</caption>
       <thead>
@@ -37,23 +37,6 @@
 </script>
 
 <style>
-  .page-header {
-    margin-bottom: 24px;
-  }
-
-  .page-header h2 {
-    margin: 0;
-    color: var(--text-h);
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
-  }
-
-  .page-header p {
-    margin: 4px 0 0;
-    color: var(--text);
-    font-size: var(--fs-md);
-  }
-
   .status {
     color: var(--text);
     font-size: var(--fs-md);
@@ -64,15 +47,13 @@
   }
 
   .table-wrap {
-    margin-bottom: 24px;
+    margin-block-end: var(--space-6);
     overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
   }
 
   table {
     width: 100%;
+    min-width: 34rem;
     border-collapse: collapse;
     font-size: var(--fs-md);
   }
@@ -81,7 +62,7 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: 12px 20px;
+    padding: var(--space-3) var(--space-5);
     background: var(--surface);
     color: var(--text);
     font-size: var(--fs-sm);
@@ -106,7 +87,7 @@
   }
 
   td {
-    padding: 12px 20px;
+    padding: var(--space-3) var(--space-5);
   }
 
   td:first-child {
@@ -117,13 +98,13 @@
   .chart-card {
     padding: var(--card-padding);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--card-shadow);
   }
 
   .chart-card h3 {
-    margin: 0 0 16px;
+    margin: 0 0 var(--space-4);
     color: var(--text-h);
     font-size: var(--fs-lg);
     font-weight: var(--fw-semibold);
@@ -134,13 +115,4 @@
     min-height: 240px;
   }
 
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    clip-path: inset(50%);
-  }
 </style>

@@ -5,14 +5,14 @@
   </header>
 
   <div class="selectors" role="group" aria-label="Seleccionar indicador histórico">
-    <button type="button" aria-pressed="true" data-keyword="M2 privado" data-label="M2 Privado (Var. Interanual)" data-color="#a855f7">M2 Privado (Var. Interanual)</button>
-    <button type="button" aria-pressed="false" data-keyword="Base monetaria" data-variable-id={15} data-label="Base Monetaria (millones ARS)" data-color="#3b82f6">Base Monetaria (millones ARS)</button>
-    <button type="button" aria-pressed="false" data-keyword="Inflación mensual" data-label="Inflación Mensual" data-color="#ef4444">Inflación Mensual</button>
-    <button type="button" aria-pressed="false" data-keyword="Inflación interanual" data-label="Inflación Interanual" data-color="#f97316">Inflación Interanual</button>
-    <button type="button" aria-pressed="false" data-keyword="mediana" data-label="REM Inflación Esperada" data-color="#f59e0b">REM Inflación Esperada</button>
-    <button type="button" aria-pressed="false" data-keyword="BADLAR" data-variable-id={35} data-label="BADLAR (tasa efectiva anual)" data-color="#22c55e">BADLAR (tasa efectiva anual)</button>
-    <button type="button" aria-pressed="false" data-keyword="Tipo de Cambio Minorista" data-label="Tipo de Cambio Minorista" data-color="#06b6d4">Tipo de Cambio Minorista</button>
-    <button type="button" aria-pressed="false" data-keyword="Reservas Internacionales" data-label="Reservas Internacionales BCRA" data-color="#8b5cf6">Reservas Internacionales BCRA</button>
+    <button type="button" aria-pressed="true" data-keyword="M2 privado" data-label="M2 Privado (Var. Interanual)" data-color="#7041a8">M2 Privado (Var. Interanual)</button>
+    <button type="button" aria-pressed="false" data-keyword="Base monetaria" data-variable-id={15} data-label="Base Monetaria (millones ARS)" data-color="#245fc4">Base Monetaria (millones ARS)</button>
+    <button type="button" aria-pressed="false" data-keyword="Inflación mensual" data-label="Inflación Mensual" data-color="#b42318">Inflación Mensual</button>
+    <button type="button" aria-pressed="false" data-keyword="Inflación interanual" data-label="Inflación Interanual" data-color="#9a4d00">Inflación Interanual</button>
+    <button type="button" aria-pressed="false" data-keyword="mediana" data-label="REM Inflación Esperada" data-color="#8a5700">REM Inflación Esperada</button>
+    <button type="button" aria-pressed="false" data-keyword="BADLAR" data-variable-id={35} data-label="BADLAR (tasa efectiva anual)" data-color="#147344">BADLAR (tasa efectiva anual)</button>
+    <button type="button" aria-pressed="false" data-keyword="Tipo de Cambio Minorista" data-label="Tipo de Cambio Minorista" data-color="#087e8b">Tipo de Cambio Minorista</button>
+    <button type="button" aria-pressed="false" data-keyword="Reservas Internacionales" data-label="Reservas Internacionales BCRA" data-color="#5b4b9a">Reservas Internacionales BCRA</button>
   </div>
 
   <section class="chart-card" aria-labelledby="historial-selected-label">
@@ -27,35 +27,25 @@
 </script>
 
 <style>
-  .page-header { margin-bottom: 24px; }
-  .page-header h2 {
-    margin: 0;
-    color: var(--text-h);
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
-  }
-  .page-header p {
-    margin: 4px 0 0;
-    color: var(--text);
-    font-size: var(--fs-md);
-  }
   .selectors {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 24px;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
   }
   .selectors button {
-    padding: 8px 16px;
+    min-block-size: 2.5rem;
+    padding: var(--space-2) var(--space-4);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text);
     font-size: var(--fs-base);
     font-weight: var(--fw-medium);
     cursor: pointer;
-    transition: all 0.15s;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
+  .selectors button:hover { border-color: #aebfd3; background: var(--surface2); }
   .selectors button[aria-pressed='true'] {
     border-color: var(--selected-color);
     background: color-mix(in srgb, var(--selected-color) 13%, transparent);
@@ -64,12 +54,12 @@
   .chart-card {
     padding: var(--card-padding);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--card-shadow);
   }
   .chart-card h3 {
-    margin: 0 0 16px;
+    margin: 0 0 var(--space-4);
     color: var(--text-h);
     font-size: var(--fs-lg);
     font-weight: var(--fw-semibold);

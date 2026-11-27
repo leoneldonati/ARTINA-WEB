@@ -12,17 +12,89 @@ import CreditRatingCards from '../CreditRatingCards.astro'
     Algunos indicadores no pudieron actualizarse. Los valores afectados pueden aparecer como “—”.
   </p>
 
+  <section class="metric-groups" aria-label="Indicadores principales">
+    <section class="metric-group" aria-labelledby="prices-heading">
+      <h3 class="metric-group__title" id="prices-heading">Precios y expectativas</h3>
+      <div class="metric-grid">
+        <article class="metric-card" data-metric="inflacionMensual" data-tone="blue">
+          <p>Inflación mensual</p>
+          <div><strong data-value>—</strong><span data-unit>mensual</span></div>
+          <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
+        </article>
+        <article class="metric-card" data-metric="inflacionInteranual" data-tone="blue">
+          <p>Inflación interanual</p>
+          <div><strong data-value>—</strong><span data-unit>i.a.</span></div>
+          <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
+        </article>
+        <article class="metric-card" data-metric="rem" data-tone="blue">
+          <p>REM · Inflación esperada</p>
+          <div><strong data-value>—</strong><span data-unit>12 meses</span></div>
+          <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
+        </article>
+      </div>
+    </section>
+
+    <section class="metric-group" aria-labelledby="money-heading">
+      <h3 class="metric-group__title" id="money-heading">Dinero y tasas</h3>
+      <div class="metric-grid">
+        <article class="metric-card" data-metric="m2" data-tone="blue">
+          <p>M2 privado</p>
+          <div><strong data-value>—</strong><span data-unit>variación i.a.</span></div>
+          <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
+        </article>
+        <article class="metric-card" data-metric="badlar" data-tone="blue">
+          <p>BADLAR</p>
+          <div><strong data-value>—</strong><span data-unit>efectiva anual</span></div>
+          <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
+        </article>
+        <article class="metric-card real-return-card" data-metric="realReturn30d" data-tone="blue">
+          <p>Retorno real estimado · 30 días</p>
+          <div><strong data-value>—</strong><span data-unit>30 días</span></div>
+          <p class="metric-note" data-real-return-details>
+            Comparación con la última inflación mensual disponible; antes de impuestos.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="metric-group" aria-labelledby="market-heading">
+      <h3 class="metric-group__title" id="market-heading">Tipo de cambio y reservas</h3>
+      <div class="metric-grid">
+        <article class="metric-card" data-metric="blue" data-tone="blue">
+          <p>Dólar blue</p>
+          <div><strong data-value>—</strong><span data-unit>brecha</span></div>
+          <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
+        </article>
+        <article class="metric-card" data-metric="oficial" data-tone="blue">
+          <p>Dólar oficial</p>
+          <div><strong data-value>—</strong><span data-unit>minorista</span></div>
+          <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
+        </article>
+        <article class="metric-card" data-metric="reservas" data-tone="blue">
+          <p>Reservas internacionales</p>
+          <div><strong data-value>—</strong><span data-unit>USD</span></div>
+          <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
+        </article>
+      </div>
+    </section>
+  </section>
+
   <section class="iai-card" data-iai-card aria-labelledby="iai-title">
-    <p class="eyebrow" id="iai-title">Indicador de Atractivo de Inversión (IAI)</p>
-    <p class="coverage-note">
-      Indicador propio y orientativo: sus ponderaciones y umbrales son heurísticos; no es una proyección ni una recomendación de inversión.
-    </p>
+    <div class="iai-intro">
+      <div>
+        <p class="eyebrow" id="iai-title">Indicador de Atractivo de Inversión (IAI)</p>
+        <p class="coverage-note">
+          Indicador propio y orientativo: sus ponderaciones y umbrales son heurísticos; no es una proyección ni una recomendación de inversión.
+        </p>
+      </div>
+      <span class="heuristic-label">Indicador heurístico</span>
+    </div>
     <p class="status" data-iai-status role="status" aria-live="polite">Calculando índice…</p>
     <div data-iai-content hidden>
       <div class="iai-heading">
         <span class="iai-score" data-iai-score>—</span>
         <span class="rating-pill" data-iai-rating>—</span>
-        <span class="iai-scale">IAI Score: <span data-iai-scale>—</span>/10</span>
+        <span class="iai-scale">IAI: <span data-iai-scale>—</span>/10</span>
       </div>
       <p class="coverage-note" data-iai-coverage></p>
       <p class="iai-trend" data-iai-trend hidden></p>
@@ -60,49 +132,6 @@ import CreditRatingCards from '../CreditRatingCards.astro'
         <div><strong class="negative">▼ Principal negativo</strong><span data-iai-negative>N/A</span></div>
       </div>
     </div>
-  </section>
-
-  <section class="metric-grid" aria-label="Indicadores principales">
-    <article class="metric-card" data-metric="m2" data-tone="blue">
-      <p>M2 Privado (Var. Interanual)</p>
-      <div><strong data-value>—</strong><span data-unit>i.a.</span></div>
-      <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
-    </article>
-    <article class="metric-card" data-metric="inflacionMensual" data-tone="blue">
-      <p>Inflación Mensual</p>
-      <div><strong data-value>—</strong><span data-unit>mensual</span></div>
-      <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
-    </article>
-    <article class="metric-card" data-metric="inflacionInteranual" data-tone="blue">
-      <p>Inflación Interanual</p>
-      <div><strong data-value>—</strong><span data-unit>i.a.</span></div>
-      <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
-    </article>
-    <article class="metric-card" data-metric="blue" data-tone="blue">
-      <p>Dólar Blue</p>
-      <div><strong data-value>—</strong><span data-unit>brecha</span></div>
-      <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
-    </article>
-    <article class="metric-card" data-metric="oficial" data-tone="blue">
-      <p>Dólar Oficial</p>
-      <div><strong data-value>—</strong><span data-unit>minorista</span></div>
-      <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
-    </article>
-    <article class="metric-card" data-metric="badlar" data-tone="blue">
-      <p>BADLAR</p>
-       <div><strong data-value>—</strong><span data-unit>efectiva anual</span></div>
-      <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
-    </article>
-    <article class="metric-card" data-metric="rem" data-tone="blue">
-      <p>REM Inflación Esperada</p>
-      <div><strong data-value>—</strong><span data-unit>12 meses</span></div>
-      <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
-    </article>
-    <article class="metric-card" data-metric="reservas" data-tone="blue">
-      <p>Reservas Internacionales</p>
-      <div><strong data-value>—</strong><span data-unit>USD</span></div>
-      <span class="metric-change" data-change-wrap hidden><span data-direction></span><span data-change></span></span>
-    </article>
   </section>
 
   <div class="secondary-grid">
@@ -153,88 +182,211 @@ import CreditRatingCards from '../CreditRatingCards.astro'
 </script>
 
 <style>
-  .page-header { margin-bottom: 24px; }
-  .page-header h2 { margin: 0; color: var(--text-h); font-size: var(--fs-2xl); font-weight: var(--fw-bold); }
-  .page-header p { margin: 4px 0 0; color: var(--text); font-size: var(--fs-md); }
   .source-warning {
-    margin: 0 0 16px;
-    padding: 10px 12px;
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--amber);
     font-size: var(--fs-sm);
   }
+
+  .metric-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin-block-end: var(--space-8);
+  }
+
+  .metric-group__title {
+    margin: 0 0 var(--space-3);
+    color: var(--text-h);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.015em;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .metric-card {
+    min-width: 0;
+    min-height: 8rem;
+    padding: var(--card-padding);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+    transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  }
+
+  .metric-card:hover {
+    transform: translateY(-1px);
+    border-color: #b8c9de;
+    box-shadow: var(--card-hover);
+  }
+
+  .metric-card p {
+    margin: 0 0 var(--space-3);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+  }
+
+  .metric-card > div {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .metric-card strong {
+    overflow-wrap: anywhere;
+    color: var(--text-h);
+    font-size: clamp(var(--fs-2xl), 2vw, var(--fs-3xl));
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+  }
+
+  .metric-card [data-unit] {
+    color: var(--text);
+    font-size: var(--fs-xs);
+    line-height: 1.35;
+  }
+
+  .real-return-card[data-tone='green'] [data-value] { color: var(--green); }
+  .real-return-card[data-tone='red'] [data-value] { color: var(--red); }
+  .metric-card .metric-note {
+    margin: var(--space-2) 0 0;
+    color: var(--text);
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+  }
+
+  .metric-card[data-tone='green'] .metric-change { color: var(--green); background: var(--green-dim); }
+  .metric-card[data-tone='red'] .metric-change { color: var(--red); background: var(--red-dim); }
+  .metric-card[data-tone='amber'] .metric-change { color: var(--amber); background: #fff5df; }
+  .metric-card[data-tone='purple'] .metric-change { color: var(--purple); background: #f4effa; }
+  .metric-card[data-tone='blue'] .metric-change { color: var(--blue); background: var(--blue-dim); }
+
+  .metric-change {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-block-start: var(--space-3);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+  }
+
   .iai-card, .data-card {
     min-width: 0;
     padding: var(--card-padding);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--card-shadow);
   }
-  .iai-card { margin-bottom: 24px; border-left: 5px solid var(--blue); }
+
+  .iai-card {
+    margin-block-end: var(--space-6);
+    border-inline-start: 4px solid var(--blue);
+  }
+
+  .iai-intro {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
   .eyebrow {
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-2);
     color: var(--text);
     font-size: var(--fs-sm);
     font-weight: var(--fw-semibold);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    letter-spacing: 0.02em;
   }
+
+  .heuristic-label {
+    flex: 0 0 auto;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid #d5e4f8;
+    border-radius: var(--radius-pill);
+    background: var(--blue-dim);
+    color: #194f9f;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+  }
+
   .status { color: var(--text); font-size: var(--fs-md); }
   .status[data-state='error'] { color: var(--red); }
-  .iai-heading, .risk-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
-  .iai-score { color: var(--text-h); font-size: var(--fs-5xl); font-weight: var(--fw-extrabold); line-height: 1; }
-  .rating-pill, .iai-scale { padding: 3px 10px; border-radius: 7px; font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+
+  .iai-heading, .risk-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .iai-score {
+    color: var(--text-h);
+    font-size: var(--fs-5xl);
+    font-weight: var(--fw-extrabold);
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+
+  .rating-pill, .iai-scale {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+  }
+
   .rating-pill { background: color-mix(in srgb, var(--rating-color) 14%, transparent); color: var(--rating-color); }
-  .iai-scale { background: var(--blue); color: white; }
-  .coverage-note { margin: 8px 0 0; color: var(--text); font-size: var(--fs-xs); }
-  .iai-trend { margin: 4px 0 0; font-size: var(--fs-sm); }
+  .iai-scale { background: var(--blue); color: #fff; }
+  .coverage-note { max-width: 72ch; margin: var(--space-2) 0 0; color: var(--text); font-size: var(--fs-sm); }
+  .iai-trend { margin: var(--space-2) 0 0; font-size: var(--fs-sm); }
   .chart { width: 100%; }
-  .iai-chart { height: 140px; margin: 16px 0 20px; }
-  .breakdown { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; margin: 16px 0; }
-  .dimension > div:first-child { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; color: var(--text); font-size: var(--fs-sm); }
+  .iai-chart { height: 8.75rem; margin: var(--space-4) 0 var(--space-5); }
+  .breakdown { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); margin: var(--space-4) 0; }
+  .dimension > div:first-child { display: flex; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-1); color: var(--text); font-size: var(--fs-sm); }
   .dimension strong { color: var(--text-h); }
-  .bar-track { height: 8px; overflow: hidden; border-radius: 4px; background: var(--surface2); }
+  .bar-track { height: 0.5rem; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface2); }
   .bar-track span { display: block; height: 100%; border-radius: inherit; background: var(--blue); opacity: 0.8; }
-  .drivers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-top: 12px; border-top: 1px solid var(--border); font-size: var(--fs-sm); }
-  .drivers > div { display: flex; flex-direction: column; gap: 3px; }
+  .drivers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border); font-size: var(--fs-sm); }
+  .drivers > div { display: flex; flex-direction: column; gap: var(--space-1); }
   .drivers span { color: var(--text); }
   .positive { color: var(--green); }
   .negative { color: var(--red); }
-  .metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  .metric-card {
-    padding: var(--card-padding);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    box-shadow: var(--card-shadow);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  .metric-card:hover { border-color: var(--text-h); box-shadow: 0 4px 12px rgba(0,0,0,.2); }
-  .metric-card p { margin: 0 0 8px; color: var(--text); font-size: var(--fs-sm); font-weight: var(--fw-medium); letter-spacing: .05em; text-transform: uppercase; }
-  .metric-card > div { display: flex; align-items: baseline; gap: 8px; }
-  .metric-card strong { color: var(--text-h); font-size: var(--fs-3xl); font-weight: var(--fw-bold); }
-  .metric-card [data-unit] { color: var(--text); font-size: var(--fs-md); }
-  .metric-card[data-tone='green'] .metric-change { color: var(--green); background: rgba(34,197,94,.1); }
-  .metric-card[data-tone='red'] .metric-change { color: var(--red); background: rgba(239,68,68,.1); }
-  .metric-card[data-tone='amber'] .metric-change { color: var(--amber); background: rgba(245,158,11,.1); }
-  .metric-card[data-tone='purple'] .metric-change { color: var(--purple); background: rgba(168,85,247,.1); }
-  .metric-card[data-tone='blue'] .metric-change { color: var(--blue); background: rgba(59,130,246,.1); }
-  .metric-change { display: inline-flex; gap: 4px; margin-top: 8px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 6px; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
-  .secondary-grid { display: grid; grid-template-columns: var(--grid-2, 1fr 1fr); gap: 16px; margin: 24px 0; }
+
+  .secondary-grid { display: grid; grid-template-columns: var(--grid-2); align-items: start; gap: var(--space-4); margin: var(--space-6) 0; }
   .risk-heading strong { color: var(--text-h); font-size: var(--fs-4xl); font-weight: var(--fw-extrabold); line-height: 1; }
   .risk-heading > span:nth-child(2) { color: var(--text); font-size: var(--fs-base); }
-  .risk-pill { padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--risk-color) 14%, transparent); color: var(--risk-color); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
-  .risk-date { margin: 4px 0 8px; color: var(--text); font-size: var(--fs-xs); }
-  .mini-chart { height: 104px; margin-bottom: 8px; }
-  .mini-stats { display: flex; flex-wrap: wrap; gap: 12px; color: var(--text); font-size: var(--fs-xs); }
-  .uva-grid { display: grid; grid-template-columns: var(--grid-2, 1fr 1fr); gap: 16px; }
-  .uva-note { margin: 8px 0 0; color: var(--text); font-size: var(--fs-xs); opacity: .6; }
-  @media (max-width: 600px) {
+  .risk-pill { padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--risk-color) 10%, white); color: var(--risk-color); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+  .risk-date { margin: var(--space-1) 0 var(--space-2); color: var(--text); font-size: var(--fs-xs); }
+  .mini-chart { height: 6.5rem; margin-bottom: var(--space-2); }
+  .mini-stats { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--text); font-size: var(--fs-xs); }
+  .uva-grid { display: grid; grid-template-columns: var(--grid-2); align-items: start; gap: var(--space-4); }
+  .uva-note { margin: var(--space-2) 0 0; color: var(--text); font-size: var(--fs-xs); }
+
+  @media (width <= 56rem) {
+    .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (width <= 48rem) {
+    .metric-grid { grid-template-columns: minmax(0, 1fr); }
     .breakdown, .drivers { grid-template-columns: 1fr; }
-    .iai-heading { gap: 8px; }
+    .iai-intro { flex-direction: column; gap: var(--space-2); }
+    .iai-heading { gap: var(--space-2); }
     .iai-score { font-size: var(--fs-4xl); }
   }
 </style>

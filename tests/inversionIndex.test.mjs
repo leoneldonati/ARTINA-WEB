@@ -4,6 +4,7 @@ import { findLatestByMonth, monthlyAverageYearOverYearChange } from '../src/serv
 import { annualizeNominalRate } from '../src/services/interestRates.ts'
 import {
   computeAnnualRealRate,
+  computeRealRate,
   computeIAI,
   getRating,
   sameIAIDimensions,
@@ -32,6 +33,12 @@ test('annual real rate uses Fisher with effective annual rates', () => {
   assert.equal(computeAnnualRealRate(null, 10), null)
   assert.equal(computeAnnualRealRate(-100, 10), null)
   assert.equal(computeAnnualRealRate(20, -100), null)
+})
+
+test('real return uses Fisher when rates share the same 30-day horizon', () => {
+  assert.ok(Math.abs(computeRealRate(4, 3) - 0.9709) < 0.001)
+  assert.equal(computeRealRate(null, 3), null)
+  assert.equal(computeRealRate(4, -100), null)
 })
 
 test('30-day deposit TEA annualizes the contract period on a 365-day basis', () => {

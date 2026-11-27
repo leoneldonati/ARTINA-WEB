@@ -6,120 +6,225 @@ const gradeColors: Record<string, string> = {
   speculative: "var(--amber)",
 };
 const specColor = gradeColors.speculative;
-const upgrades = RATING_HISTORY.filter((h) => h.direction === "upgrade").length;
+const upgrades = RATING_HISTORY.filter((history) => history.direction === "upgrade").length;
 const formatDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("es-AR");
 ---
-<div class="credit-rating-card" style={{
-  background: 'var(--surface)',
-  boxShadow: 'var(--card-shadow)',
-  border: '1px solid var(--border)',
-  borderRadius: 12,
-  padding: 'var(--card-padding)',
-  transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
-}}>
-  <p style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-semibold)', color: 'var(--text)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 12px' }}>
-    Calificación Deuda Soberana
-  </p>
 
-  <div style={{ overflowX: 'auto' }}>
-    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-base)' }}>
+<section class="credit-rating-card" aria-labelledby="credit-rating-title">
+  <h3 id="credit-rating-title">Calificación deuda soberana</h3>
+
+  <div class="table-wrap" role="region" aria-label="Tabla de ratings soberanos" tabindex="0">
+    <table>
+      <caption class="sr-only">Calificaciones actuales de deuda soberana por agencia</caption>
       <thead>
-        <tr style={{ borderBottom: '1px solid var(--border)' }}>
-          <th style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--surface)', textAlign: 'left', padding: '12px 20px', color: 'var(--text)', fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Agencia</th>
-          <th style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--surface)', textAlign: 'center', padding: '12px 20px', color: 'var(--text)', fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Rating</th>
-          <th style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--surface)', textAlign: 'center', padding: '12px 20px', color: 'var(--text)', fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Outlook</th>
-          <th style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--surface)', textAlign: 'right', padding: '12px 20px', color: 'var(--text)', fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Últ. cambio</th>
+        <tr>
+          <th scope="col">Agencia</th>
+          <th scope="col">Rating</th>
+          <th scope="col">Outlook</th>
+          <th scope="col">Desde</th>
         </tr>
       </thead>
       <tbody>
-        {CREDIT_RATINGS.map((cr) => (
-          <tr key={cr.agency} class="rating-row" style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.1s' }}>
-            <td style={{ padding: '10px 8px 10px 0', color: 'var(--text-h)', fontWeight: 'var(--fw-semibold)' }}>
-              {cr.agency}
-            </td>
-            <td style={{ textAlign: 'center', padding: '10px' }}>
-              <span style={{
-                display: 'inline-block',
-                padding: '2px 10px',
-                borderRadius: 6,
-                fontSize: 'var(--fs-base)',
-                fontWeight: 'var(--fw-bold)',
-                color: cr.color,
-                background: `${cr.color}22`,
-                border: `1px solid ${cr.color}44`,
-              }}>
-                {cr.rating}
+        {CREDIT_RATINGS.map((rating) => (
+          <tr class="rating-row">
+            <th scope="row">{rating.agency}</th>
+            <td>
+              <span class="rating-badge" style={`--rating-color:${rating.color}`}>
+                {rating.rating}
               </span>
             </td>
-            <td style={{ textAlign: 'center', padding: '10px', color: 'var(--text)', fontSize: 'var(--fs-sm)' }}>
-              {cr.outlook}
-            </td>
-            <td style={{ textAlign: 'right', padding: '10px 0 10px 8px', color: 'var(--text)', fontSize: 'var(--fs-xs)' }}>
-              {formatDate(cr.date)}
-            </td>
+            <td>{rating.outlook}</td>
+            <td>{formatDate(rating.date)}</td>
           </tr>
         ))}
       </tbody>
     </table>
   </div>
 
-  <p style={{
-    fontSize: 'var(--fs-xs)',
-    color: specColor,
-    margin: '8px 0 0',
-    fontWeight: 'var(--fw-medium)',
-  }}>
-    Argentina mejoró {upgrades} escalones en últimos 24 meses
+  <p class="rating-summary" style={`--summary-color:${specColor}`}>
+    Argentina mejoró {upgrades} escalones en los últimos 24 meses
   </p>
 
   {RATING_HISTORY.length > 0 && (
-    <div style={{
-      marginTop: 12,
-      paddingTop: 12,
-      borderTop: '1px solid var(--border)',
-    }}>
-      <p style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--text)', margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-        Cambios recientes
-      </p>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {RATING_HISTORY.slice(0, 4).map((ch) => (
-          <div key={`${ch.agency}-${ch.date}`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-xs)' }}>
-            <span style={{ color: 'var(--text)', fontWeight: 'var(--fw-semibold)', minWidth: 40 }}>{ch.agency}</span>
-            <span style={{
-              color: ch.direction === 'upgrade' ? 'var(--green)' : 'var(--red)',
-              fontWeight: 'var(--fw-semibold)',
-            }}>
-              {ch.direction === 'upgrade' ? '▲' : '▼'}
+    <div class="recent-changes">
+      <h4>Cambios recientes</h4>
+      <ul>
+        {RATING_HISTORY.slice(0, 4).map((change) => (
+          <li class:list={['recent-change', change.direction]}>
+            <span class="recent-change__agency">{change.agency}</span>
+            <span class="recent-change__direction" aria-label={change.direction === 'upgrade' ? 'Mejora' : 'Baja'}>
+              {change.direction === 'upgrade' ? '▲' : '▼'}
             </span>
-            <span style={{
-              color: 'var(--text)',
-              textDecoration: 'line-through',
-              opacity: 0.6,
-            }}>
-              {ch.fromRating}
-            </span>
-            <span style={{ color: 'var(--text)' }}>→</span>
-            <span style={{
-              color: ch.direction === 'upgrade' ? 'var(--green)' : 'var(--red)',
-              fontWeight: 'var(--fw-bold)',
-            }}>
-              {ch.toRating}
-            </span>
-            <span style={{ color: 'var(--text)', opacity: 0.5 }}>{formatDate(ch.date)}</span>
-          </div>
+            <span class="recent-change__from">{change.fromRating}</span>
+            <span aria-hidden="true">→</span>
+            <strong>{change.toRating}</strong>
+            <time datetime={change.date}>{formatDate(change.date)}</time>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )}
-</div>
+</section>
 
 <style>
   .credit-rating-card {
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    min-width: 0;
+    padding: var(--card-padding);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
   }
-  .credit-rating-card:hover {
-    border-color: color-mix(in srgb, var(--text-h) 13%, var(--border));
-    box-shadow: 0 6px 24px rgba(0,0,0,.25);
+
+  .credit-rating-card > h3 {
+    margin: 0 0 var(--space-4);
+    color: var(--text-h);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.01em;
   }
-  .rating-row:hover { background: var(--surface2); }
+
+  .table-wrap {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+    text-align: start;
+  }
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-2);
+    border-block-end: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  thead th {
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.04em;
+    text-align: start;
+    text-transform: uppercase;
+  }
+
+  thead th:not(:first-child),
+  tbody td {
+    text-align: end;
+  }
+
+  tbody th {
+    color: var(--text-h);
+    font-weight: var(--fw-semibold);
+    text-align: start;
+  }
+
+  tbody td {
+    color: var(--text);
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
+  .rating-badge {
+    display: inline-flex;
+    min-block-size: 1.75rem;
+    align-items: center;
+    padding-inline: var(--space-2);
+    border: 1px solid color-mix(in srgb, var(--rating-color) 30%, transparent);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--rating-color) 9%, white);
+    color: var(--rating-color);
+    font-weight: var(--fw-bold);
+  }
+
+  .rating-row:hover {
+    background: var(--surface2);
+  }
+
+  .rating-summary {
+    margin: var(--space-3) 0 0;
+    color: var(--summary-color);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+  }
+
+  .recent-changes {
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--border);
+  }
+
+  .recent-changes h4 {
+    margin: 0 0 var(--space-2);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .recent-changes ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .recent-change {
+    display: grid;
+    grid-template-columns: minmax(2.5rem, auto) auto auto auto auto 1fr;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text);
+    font-size: var(--fs-xs);
+  }
+
+  .recent-change__agency {
+    color: var(--text-h);
+    font-weight: var(--fw-semibold);
+  }
+
+  .recent-change__direction,
+  .recent-change strong {
+    color: var(--green);
+    font-weight: var(--fw-bold);
+  }
+
+  .downgrade .recent-change__direction,
+  .downgrade strong {
+    color: var(--red);
+  }
+
+  .recent-change__from {
+    text-decoration: line-through;
+    text-decoration-color: #8794a4;
+  }
+
+  .recent-change time {
+    justify-self: end;
+    color: var(--text);
+  }
+
+  @media (width <= 26rem) {
+    .recent-change {
+      grid-template-columns: auto auto auto auto auto;
+      justify-content: start;
+    }
+
+    .recent-change time {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
 </style>

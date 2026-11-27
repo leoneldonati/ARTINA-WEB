@@ -8,7 +8,7 @@ import { renderAreaChart } from './charts'
 function getRiskColor(value: number): string {
   if (value < 500) return 'var(--green)'
   if (value < 1000) return 'var(--amber)'
-  if (value < 2000) return '#f97316'
+  if (value < 2000) return '#9a4d00'
   return 'var(--red)'
 }
 

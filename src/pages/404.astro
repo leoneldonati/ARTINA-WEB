@@ -1,26 +1,63 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
+
 <BaseLayout title="Página no encontrada">
-  <div style={{
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: '60vh',
-    textAlign: 'center',
-  }}>
-    <h1 style={{ fontSize: 'var(--fs-5xl)', fontWeight: 'var(--fw-extrabold)', color: 'var(--text-h)', margin: '0 0 8px' }}>404</h1>
-    <p style={{ fontSize: 'var(--fs-lg)', color: 'var(--text)', margin: '0 0 24px' }}>Página no encontrada</p>
-    <a href="/" style={{
-      display: 'inline-block',
-      padding: '10px 24px',
-      background: 'var(--text-h)',
-      color: 'var(--surface)',
-      borderRadius: 8,
-      fontWeight: 'var(--fw-semibold)',
-      textDecoration: 'none',
-      fontSize: 'var(--fs-md)',
-    }}>Volver al Dashboard</a>
-  </div>
+  <section class="not-found" aria-labelledby="not-found-title">
+    <p class="not-found__code">404</p>
+    <h2 id="not-found-title">Página no encontrada</h2>
+    <p>La dirección puede haber cambiado o no estar disponible.</p>
+    <a href="/">Volver al dashboard</a>
+  </section>
 </BaseLayout>
+
+<style>
+  .not-found {
+    display: flex;
+    min-block-size: min(60vh, 36rem);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-8);
+    text-align: center;
+  }
+
+  .not-found__code {
+    margin: 0;
+    color: var(--blue);
+    font-size: clamp(4rem, 12vw, 7rem);
+    font-weight: var(--fw-extrabold);
+    letter-spacing: -0.08em;
+    line-height: 1;
+  }
+
+  .not-found h2 {
+    margin: var(--space-3) 0 0;
+    color: var(--text-h);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+  }
+
+  .not-found > p:not(.not-found__code) {
+    margin: var(--space-2) 0 var(--space-6);
+    color: var(--text);
+  }
+
+  .not-found a {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--blue);
+    color: #fff;
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    transition: background-color 150ms ease;
+  }
+
+  .not-found a:hover {
+    background: #194f9f;
+  }
+</style>

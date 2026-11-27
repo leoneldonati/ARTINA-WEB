@@ -45,7 +45,7 @@ const categories: { key: FciCategoria; label: string }[] = [
       </article>
     </div>
 
-    <div class="table-wrap" data-fci-table hidden>
+    <div class="table-wrap" data-fci-table role="region" aria-label="Tabla de fondos comunes de inversión" tabindex="0" hidden>
       <table>
         <caption class="sr-only">Fondos comunes de inversión por patrimonio</caption>
         <thead>
@@ -74,57 +74,47 @@ const categories: { key: FciCategoria; label: string }[] = [
 </script>
 
 <style>
-  .page-header { margin-bottom: 24px; }
-  .page-header h2 {
-    margin: 0;
-    color: var(--text-h);
-    font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
-  }
-  .page-header p {
-    margin: 4px 0 0;
-    color: var(--text);
-    font-size: var(--fs-md);
-  }
   .tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 24px;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
   }
   .tabs button {
-    padding: 8px 16px;
+    min-block-size: 2.5rem;
+    padding: var(--space-2) var(--space-4);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text);
     font-size: var(--fs-base);
     font-weight: var(--fw-medium);
     cursor: pointer;
-    transition: all 0.15s;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
+  .tabs button:hover { border-color: #aebfd3; background: var(--surface2); }
   .tabs button[aria-selected='true'] {
     border-color: var(--blue);
-    background: rgba(59, 130, 246, 0.15);
+    background: var(--blue-dim);
     color: var(--blue);
   }
   .status { color: var(--text); font-size: var(--fs-md); }
   .status[data-state='error'] { color: var(--red); }
   .summary-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-4);
+    margin-block-end: var(--space-6);
   }
   .summary-card, .table-wrap {
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--card-shadow);
   }
   .summary-card { padding: var(--card-padding); }
   .summary-card h3 {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1);
     color: var(--text);
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
@@ -134,17 +124,17 @@ const categories: { key: FciCategoria; label: string }[] = [
   .summary-value {
     margin: 0;
     color: var(--text-h);
-    font-size: var(--fs-4xl);
+    font-size: clamp(var(--fs-3xl), 3vw, var(--fs-4xl));
     font-weight: var(--fw-extrabold);
   }
   .summary-value--medium { font-size: var(--fs-2xl); }
-  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table { width: 100%; border-collapse: collapse; font-size: var(--fs-base); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; min-width: 52rem; border-collapse: collapse; font-size: var(--fs-base); }
   th {
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: 12px 20px;
+    padding: var(--space-3) var(--space-5);
     background: var(--surface);
     color: var(--text);
     font-size: var(--fs-xs);
@@ -156,30 +146,20 @@ const categories: { key: FciCategoria; label: string }[] = [
   }
   th:nth-child(2), td:nth-child(2) { text-align: center; }
   th:nth-child(n + 3), td:nth-child(n + 3) { text-align: right; }
-  tbody tr { border-top: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr { border-top: 1px solid var(--border); transition: background-color 120ms ease; }
   tbody tr:hover { background: var(--surface2); }
-  td { padding: 10px 20px; }
+  td { padding: var(--space-3) var(--space-5); }
   td:first-child { color: var(--text-h); font-weight: var(--fw-medium); }
   .horizon {
     display: inline-block;
-    padding: 2px 8px;
-    border-radius: 4px;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
   }
   .source-note {
-    margin-top: 12px;
+    margin-block-start: var(--space-3);
     color: var(--text);
     font-size: var(--fs-xs);
-    opacity: 0.7;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    clip-path: inset(50%);
   }
 </style>

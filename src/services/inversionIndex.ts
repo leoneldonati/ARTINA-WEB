@@ -49,26 +49,36 @@ function roundScore(value: number | null): number | null {
 }
 
 /**
- * Fisher real rate, with both inputs expressed as effective annual percentages.
- * The result is ex post when inflation is observed and ex ante only when the
- * inflation input is a forecast over the matching horizon.
+ * Fisher real rate, with both inputs expressed as percentages over the same
+ * period. The result is ex post when inflation is observed and ex ante only
+ * when the inflation input is a forecast over the matching horizon.
+ */
+export function computeRealRate(
+  nominalPercent: number | null,
+  inflationPercent: number | null,
+): number | null {
+  if (
+    nominalPercent === null ||
+    inflationPercent === null ||
+    !Number.isFinite(nominalPercent) ||
+    !Number.isFinite(inflationPercent) ||
+    nominalPercent <= -100 ||
+    inflationPercent <= -100
+  ) {
+    return null
+  }
+
+  return ((1 + nominalPercent / 100) / (1 + inflationPercent / 100) - 1) * 100
+}
+
+/**
+ * Fisher real rate for effective annual percentages.
  */
 export function computeAnnualRealRate(
   effectiveAnnualPercent: number | null,
   inflationAnnualPercent: number | null,
 ): number | null {
-  if (
-    effectiveAnnualPercent === null ||
-    inflationAnnualPercent === null ||
-    !Number.isFinite(effectiveAnnualPercent) ||
-    !Number.isFinite(inflationAnnualPercent) ||
-    effectiveAnnualPercent <= -100 ||
-    inflationAnnualPercent <= -100
-  ) {
-    return null
-  }
-
-  return ((1 + effectiveAnnualPercent / 100) / (1 + inflationAnnualPercent / 100) - 1) * 100
+  return computeRealRate(effectiveAnnualPercent, inflationAnnualPercent)
 }
 
 function getRating(score: number): Rating {

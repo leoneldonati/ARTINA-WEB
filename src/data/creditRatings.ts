@@ -7,7 +7,7 @@ export const CREDIT_RATINGS: CreditRating[] = [
     outlook: 'Estable',
     date: '2026-06-10',
     grade: 'speculative',
-    color: '#f59e0b',
+    color: '#805000',
     numericScore: 14,
   },
   {
@@ -16,7 +16,7 @@ export const CREDIT_RATINGS: CreditRating[] = [
     outlook: 'Estable',
     date: '2025-07-17',
     grade: 'speculative',
-    color: '#f97316',
+    color: '#914000',
     numericScore: 17,
   },
   {
@@ -25,7 +25,7 @@ export const CREDIT_RATINGS: CreditRating[] = [
     outlook: 'Estable',
     date: '2026-05-05',
     grade: 'speculative',
-    color: '#f59e0b',
+    color: '#805000',
     numericScore: 14,
   },
   {
@@ -34,7 +34,7 @@ export const CREDIT_RATINGS: CreditRating[] = [
     outlook: 'Estable',
     date: '2024-11-25',
     grade: 'speculative',
-    color: '#eab308',
+    color: '#765400',
     numericScore: 12,
   },
 ]

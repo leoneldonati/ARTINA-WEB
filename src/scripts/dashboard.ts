@@ -1,6 +1,6 @@
 import { fetchDolares } from '../services/dolarApi'
 import { fetchRiesgoPais, fetchRiesgoPaisUltimo } from '../services/riesgoPaisApi'
-import { fetchUva } from '../services/argentinaDatosApi'
+import { fetchPlazoFijo, fetchUva } from '../services/argentinaDatosApi'
 import {
   BCRA_SERIES,
   fetchVariableData,
@@ -12,6 +12,7 @@ import {
 import {
   computeAnnualRealRate,
   computeIAIFromRaw,
+  computeRealRate,
   sameIAIDimensions,
 } from '../services/inversionIndex'
 import {
@@ -19,7 +20,7 @@ import {
   percentChangeOverCalendarDays,
 } from '../services/seriesCalculations'
 import { renderAreaChart } from './charts'
-import type { BcraDataPoint, RawIndicators, RiesgoPaisEntry } from '../types'
+import type { BcraDataPoint, PlazoFijoEntry, RawIndicators, RiesgoPaisEntry } from '../types'
 
 interface Result<T> {
   value: T | null
@@ -68,6 +69,59 @@ function formatNumber(value: number | null, digits = 0): string {
     : value.toLocaleString('es-AR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 }
 
+function median(values: number[]): number | null {
+  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b)
+  if (!sorted.length) return null
+  const middle = Math.floor(sorted.length / 2)
+  return sorted.length % 2
+    ? sorted[middle]
+    : (sorted[middle - 1] + sorted[middle]) / 2
+}
+
+function latestPoint(points: BcraDataPoint[]): BcraDataPoint | null {
+  return points.reduce<BcraDataPoint | null>(
+    (latest, point) => !latest || point.fecha > latest.fecha ? point : latest,
+    null,
+  )
+}
+
+function renderRealReturn(
+  root: HTMLElement,
+  entries: PlazoFijoEntry[],
+  inflationPoints: BcraDataPoint[],
+): void {
+  const tnaMedian = median(entries
+    .map((entry) => entry.tnaClientes * 100)
+    .filter((value) => value > 0))
+  const inflationPoint = latestPoint(inflationPoints)
+  const card = root.querySelector<HTMLElement>('[data-metric="realReturn30d"]')
+  const details = root.querySelector<HTMLElement>('[data-real-return-details]')
+  if (!card || !details) return
+
+  if (tnaMedian === null || !inflationPoint || inflationPoint.valor <= -100) {
+    setMetric(root, 'realReturn30d', '—', { unit: '30 días' })
+    details.textContent = 'No hay datos suficientes de tasas e inflación para estimarlo.'
+    return
+  }
+
+  const nominal30d = tnaMedian * 30 / 365
+  const inflationDate = dateOnly(inflationPoint.fecha)
+  const inflationMonthDays = new Date(
+    inflationDate.getFullYear(),
+    inflationDate.getMonth() + 1,
+    0,
+  ).getDate()
+  const inflation30d = (
+    Math.pow(1 + inflationPoint.valor / 100, 30 / inflationMonthDays) - 1
+  ) * 100
+  const realReturn = computeRealRate(nominal30d, inflation30d)
+  setMetric(root, 'realReturn30d', formatPercent(realReturn), {
+    unit: '30 días',
+    tone: realReturn === null ? 'blue' : realReturn >= 0 ? 'green' : 'red',
+  })
+  details.textContent = `TNA mediana clientes: ${formatPercent(tnaMedian)} · Inflación mensual: ${formatPercent(inflationPoint.valor)} (${inflationDate.toLocaleDateString('es-AR')}). Ambas tasas se llevan a 30 días para aplicar Fisher. Antes de impuestos.`
+}
+
 function setStatus(root: HTMLElement, selector: string, message: string, isError = false): void {
   const node = root.querySelector<HTMLElement>(selector)
   if (!node) return
@@ -103,16 +157,16 @@ function setMetric(
 
 function ratingColor(score: number): string {
   if (score >= 80) return 'var(--green)'
-  if (score >= 60) return '#86efac'
+  if (score >= 60) return 'var(--green)'
   if (score >= 40) return 'var(--amber)'
-  if (score >= 20) return '#f97316'
+  if (score >= 20) return '#9a4d00'
   return 'var(--red)'
 }
 
 function riskColor(value: number): string {
   if (value < 500) return 'var(--green)'
   if (value < 1000) return 'var(--amber)'
-  if (value < 2000) return '#f97316'
+  if (value < 2000) return '#9a4d00'
   return 'var(--red)'
 }
 
@@ -384,6 +438,7 @@ async function mountDashboard(): Promise<void> {
     uvaResult,
     riskHistoryResult,
     riskLatestResult,
+    termDepositResult,
   ] = await Promise.all([
     capture(loadBcraSeries('M2 privado')),
     capture(loadBcraSeries('Base monetaria', {
@@ -401,6 +456,7 @@ async function mountDashboard(): Promise<void> {
     capture(fetchUva()),
     capture(fetchRiesgoPais()),
     capture(fetchRiesgoPaisUltimo()),
+    capture(fetchPlazoFijo()),
   ])
   if (!root.isConnected) return
 
@@ -436,6 +492,7 @@ async function mountDashboard(): Promise<void> {
     official,
     gap,
   })
+  renderRealReturn(root, termDepositResult.value ?? [], inflationMonthlyData)
 
   const failures = [
     m2Result.failed,
@@ -449,6 +506,7 @@ async function mountDashboard(): Promise<void> {
     uvaResult.failed,
     riskHistoryResult.failed,
     riskLatestResult.failed,
+    termDepositResult.failed,
   ]
   const warning = root.querySelector<HTMLElement>('[data-dashboard-warning]')
   if (warning) warning.hidden = !failures.some(Boolean)
